@@ -1,0 +1,68 @@
+import { Navigate, createBrowserRouter, Outlet } from 'react-router-dom';
+import React from 'react';
+import AppLayout from '../layout/AppLayout';
+import { Home } from '../pages/Home';
+import { Login } from '../pages/Login';
+import { Signup } from '../pages/Signup';
+import { Profile } from '../pages/Profile';
+import { PostTweet } from '../pages/PostTweet';
+import ProtectedRoute from './ProtectedRoute';
+import { ReplyTweet } from '../pages/ReplyTweet';
+import { RepliesPage } from '../pages/RepliesPage';
+
+const NotFound = () => <div>Not Found</div>;
+
+const router = createBrowserRouter([
+  {
+    element: <AppLayout />,
+    children: [
+      {
+        path: 'login',
+        element: <Login />
+      },
+      {
+        path: 'signup',
+        element: <Signup />
+      },
+      {
+        element: <ProtectedRoute><Outlet /></ProtectedRoute>,
+        children: [
+          {
+            path: 'home',
+            element: <Home />
+          },
+          {
+            path: 'post',
+            element: <PostTweet />
+          },
+          {
+            path: 'profile/me',
+            element: <Profile />
+          },
+          {
+            path: 'profile/:id',
+            element: <Profile />
+          },
+          {
+            path: 'reply/:tweetId',
+            element: <ReplyTweet />
+          },
+          {
+            path: 'tweet/:tweetId/replies',
+            element: <RepliesPage />
+          }
+        ]
+      }
+    ],
+  },
+  {
+    path: '/',
+    element: <Navigate to="/login" replace />,
+  },
+  {
+    path: '*',
+    element: <NotFound />,
+  },
+]);
+
+export default router; 

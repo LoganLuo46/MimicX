@@ -1,0 +1,69 @@
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { MemoryRouter } from 'react-router-dom';
+import { TweetCard } from './TweetCard';
+
+/* -- mock navigate ------------------------------------------------------ */
+const navigateMock = jest.fn();
+jest.mock('react-router-dom', () => {
+  const actual = jest.requireActual('react-router-dom');
+  return { ...actual, useNavigate: () => navigateMock };
+});
+
+/* -- fixture ------------------------------------------------------------ */
+const tweet = {
+  id: '1',
+  content: 'Hello\nWorld',
+  author: { id: 'u1', nickname: 'Nick', username: 'nick1' },
+  createdAt: '2023-01-01T00:00:00Z',
+};
+
+describe('TweetCard', () => {
+  afterEach(() => jest.clearAllMocks());
+
+  it('renders author and multi-line content', () => {
+    render(
+      <MemoryRouter>
+        <TweetCard tweet={tweet} />
+      </MemoryRouter>
+    );
+
+    // 多行文本整体匹配
+    expect(screen.getByText(/Hello\s*World/)).toBeInTheDocument();
+    expect(screen.getByText('Nick')).toBeInTheDocument();
+  });
+
+  it('fires onAuthorClick when nickname clicked', () => {
+    const onAuthorClick = jest.fn();
+    render(
+      <MemoryRouter>
+        <TweetCard tweet={tweet} onAuthorClick={onAuthorClick} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByText('Nick'));
+    expect(onAuthorClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('contains a <time> element for createdAt', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <TweetCard tweet={tweet} />
+      </MemoryRouter>
+    );
+    expect(container.querySelector('time')).not.toBeNull();
+  });
+
+  it('navigates via action buttons', () => {
+    render(
+      <MemoryRouter>
+        <TweetCard tweet={tweet} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByText(/reply/i));
+    expect(navigateMock).toHaveBeenCalledWith('/reply/1');
+
+    fireEvent.click(screen.getByText(/view replies/i));
+    expect(navigateMock).toHaveBeenCalledWith('/tweet/1/replies');
+  });
+});

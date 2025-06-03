@@ -1,0 +1,44 @@
+from flask import Flask, jsonify
+from config import SQLALCHEMY_DATABASE_URI, SQLALCHEMY_TRACK_MODIFICATIONS, JWT_SECRET_KEY, SECRET_KEY
+from extensions import db, jwt, migrate
+from routes.auth_routes import auth_routes
+from routes.user_routes import user_routes 
+from routes.block_routes import block_routes
+from routes.post_routes import post_routes
+from routes.follow_routes import follow_bp
+from flask_jwt_extended import JWTManager
+from routes.like_routes import like_routes
+from datetime import timedelta
+from utils.error_handlers import register_error_handlers
+from routes.retweet_routes import retweet_routes
+
+
+def create_app():
+    app = Flask(__name__)
+    
+    app.config["SQLALCHEMY_DATABASE_URI"] = SQLALCHEMY_DATABASE_URI
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = SQLALCHEMY_TRACK_MODIFICATIONS
+    app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
+    app.config["SECRET_KEY"] = SECRET_KEY  # Added for Flask session management
+    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=1)  # Token expires in 1 hour
+    
+    db.init_app(app)
+    jwt.init_app(app)
+    migrate.init_app(app, db)
+    
+    register_error_handlers(app, jwt)
+    
+    app.register_blueprint(auth_routes)
+    app.register_blueprint(user_routes)
+    app.register_blueprint(block_routes)
+    app.register_blueprint(post_routes)
+    app.register_blueprint(follow_bp)
+    app.register_blueprint(like_routes)
+    app.register_blueprint(retweet_routes)
+
+    
+    return app
+
+if __name__ == "__main__":
+    app = create_app()
+    app.run(debug=True, port=5001)
