@@ -2,6 +2,8 @@
 echo "⏳ Waiting for database to be ready..."
 sleep 3
 
+export FLASK_ENV=development
+
 echo "🚀 Running database migrations..."
 flask db upgrade
 
@@ -9,5 +11,4 @@ flask db upgrade
 # python seed_data.py
 
 echo "✅ Starting Flask app..."
-exec flask run --host=0.0.0.0 --port=${FLASK_RUN_PORT:-5000}
-
+exec python app.py
