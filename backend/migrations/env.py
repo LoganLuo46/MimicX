@@ -4,6 +4,13 @@ from logging.config import fileConfig
 from flask import current_app
 
 from alembic import context
+import models.user
+import models.post
+import models.follow
+import models.block
+import models.like
+import models.retweet 
+import models.comment
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
