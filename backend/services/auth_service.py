@@ -4,7 +4,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from utils.validators import validate_password
 from utils.jwt_helper import generate_token
 
-def register_user(username, password):
+def register_user(username, password, nickname):
     validate_password(password)
     existing_user = User.query.filter_by(username=username).first()
     if existing_user:
@@ -12,7 +12,7 @@ def register_user(username, password):
 
     # Hash the password and create a new user
     password_hash = generate_password_hash(password, method="pbkdf2:sha256")
-    new_user = User(username=username, password_hash=password_hash)
+    new_user = User(username=username, password_hash=password_hash, nickname=nickname)
     db.session.add(new_user)
     db.session.commit()
     return new_user

@@ -1,115 +1,91 @@
-/* ------------------------------------------------------------------ */
-/* ✨  User / Auth mock API                                           */
-/* ------------------------------------------------------------------ */
-
-interface Credentials {
-  username: string;
-  password: string;
-}
+import { axiosInstance } from './http';
+import { jwtDecode } from 'jwt-decode';
 
 export interface User {
   id: string;
   username: string;
-  nickname: string;
-  /** 仅本地 mock 时保存，前端不会用到 */
-  password?: string;
+  nickname?: string;
+  bio?: string;
+  avatar?: string;
+  profile_picture_url?: string;
 }
 
-interface LoginResponse {
-  token: string;
-  user: User;
+export interface SignupInfo {
+  username: string;
+  password: string;
+  nickname?: string;
 }
 
-/* ---------- localStorage helpers ---------- */
-
-function safeJSONParse<T>(raw: string | null): T | null {
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;        // 数据损坏时返回 null
-  }
+export interface Credentials {
+  username: string;
+  password: string;
 }
 
-function getUsers(): User[] {
-  return safeJSONParse<User[]>(localStorage.getItem('mockUsers')) ?? [];
-}
-function saveUsers(list: User[]) {
-  localStorage.setItem('mockUsers', JSON.stringify(list));
-}
+type JWTPayload = {
+  sub?: string;
+  identity?: string;
+  user_id?: string;
+  exp?: number;
+};
 
-function getCurrentUser(): User | null {
-  return safeJSONParse<User>(localStorage.getItem('currentUser'));
-}
-function saveCurrentUser(user: User) {
-  localStorage.setItem('currentUser', JSON.stringify(user));
-}
-
-/* ---------- ⚙️ 1.  写入种子用户 ---------- */
-
-(function ensureSeedUsers() {
-  if (localStorage.getItem('mockUsers')) return;        // 已存在则跳过
-  const seed: User[] = [
-    { id: '1', username: 'admin', nickname: 'Admin', password: 'admin' },
-    { id: '2', username: 'user1', nickname: 'User1', password: '123456' }
-  ];
-  saveUsers(seed);
-})();
-
-/* ---------- public API ---------- */
-
-/** 注册 —— 把新用户写入 mockUsers，并立即设为当前登录用户 */
-export async function signup(
-  info: Omit<User, 'id'> & { password: string }
-): Promise<void> {
-  const users = getUsers();
-  if (users.some(u => u.username === info.username)) {
-    throw new Error('Username already exists');
-  }
-
-  const newUser: User = {
-    id: Date.now().toString(),
+/** 注册 */
+export async function signup(info: SignupInfo): Promise<void> {
+  const payload = {
     username: info.username,
-    nickname: info.nickname,
-    password: info.password
+    password: info.password,
+    ...(info.nickname ? { nickname: info.nickname } : {}),
   };
-
-  users.push(newUser);
-  saveUsers(users);
-  saveCurrentUser({ id: newUser.id, username: newUser.username, nickname: newUser.nickname });
+  await axiosInstance.post('/register', payload);
 }
 
-/** 登录 —— 仅检查用户名/密码是否匹配 */
-export async function login(
-  credentials: Credentials
-): Promise<LoginResponse> {
-  const users = getUsers();
-  const match = users.find(
-    u => u.username === credentials.username && u.password === credentials.password
-  );
-  if (!match) throw new Error('Invalid username or password');
-
-  const publicUser = { id: match.id, username: match.username, nickname: match.nickname };
-  saveCurrentUser(publicUser);           // 保证 profile 页面可读取
-
-  return new Promise(resolve =>
-    setTimeout(() => resolve({ token: 'mock', user: publicUser }), 500)
-  );
+/** 登录 */
+export async function login(creds: Credentials): Promise<{ token: string }> {
+  const res = await axiosInstance.post<{ access_token: string }>('/login', creds);
+  const token = res.data.access_token;
+  localStorage.setItem('token', token);
+  return { token };
 }
 
-/** 当前登录用户（优先从 currentUser 字段读取） */
-export async function fetchCurrentUser(): Promise<User> {
-  const user = getCurrentUser();
-  if (user) return user;
-  throw new Error('No user found in local storage – please log in again');
+/** 登出 */
+export async function logout(): Promise<void> {
+  await axiosInstance.post('/logout');
+  localStorage.removeItem('token');
 }
 
-/** 按 id 查询任意用户 */
+/** 获取当前用户 ID（从 token） */
+export function getCurrentUserId(): string | null {
+  const token = localStorage.getItem('token');
+  if (!token) return null;
+  try {
+    const payload: JWTPayload = jwtDecode(token);
+    if (payload.exp && payload.exp * 1000 < Date.now()) {
+      localStorage.removeItem('token');
+      return null;
+    }
+    return payload.sub || payload.identity || payload.user_id || null;
+  } catch {
+    return null;
+  }
+}
+
+/** 获取任意用户信息（用于访问别人） */
 export async function fetchUser(id: string): Promise<User> {
-  const cached = getCurrentUser();
-  if (cached && cached.id === id) return cached;
-
-  const user = getUsers().find(u => u.id === id);
-  if (!user) throw new Error('User not found');
-  return { id: user.id, username: user.username, nickname: user.nickname };
+  const { data } = await axiosInstance.get<User>(`/profile/${id}`);
+  return data;
 }
+
+/** 获取当前用户自己的 profile */
+export async function fetchCurrentUserProfile(): Promise<User> {
+  const { data } = await axiosInstance.get<User>('/profile');
+  return data;
+}
+
+/** 更新自己的 profile 信息 */
+export async function updateProfile(fields: {
+  username?: string;
+  bio?: string;
+  profile_picture_url?: string;
+}): Promise<void> {
+  await axiosInstance.put('/profile', fields);
+}
+

@@ -6,15 +6,31 @@ from services.user_service import update_user_profile
 
 user_routes = Blueprint('user', __name__)
 
+@user_routes.route('/profile/<int:user_id>', methods=['GET'])
+@login_required
+def get_profile(user_id):
+    from models import User
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+
+    return jsonify({
+        "id": user.id,
+        "username": user.username,
+        "nickname": user.nickname,
+        "profile_picture_url": user.profile_picture_url,
+        "bio": user.bio
+    }), 200
+
+
 @user_routes.route('/profile', methods=['PUT'])
 @login_required
-def update_profile(user_id):
+def update_profile(current_user_id):
     try:
         data = request.get_json()
         if not data:
             return jsonify({"error": "No data provided"}), 400
 
-        # Validate that at least one field is being updated
         valid_fields = {'username', 'bio', 'profile_picture_url'}
         if not any(field in data for field in valid_fields):
             return jsonify({
@@ -22,7 +38,8 @@ def update_profile(user_id):
                 "valid_fields": list(valid_fields)
             }), 400
 
-        user = update_user_profile(user_id, data)
+        # 查的是当前用户（由 token 提供）
+        user = update_user_profile(current_user_id, data)
         return jsonify({
             "message": "Profile updated successfully",
             "user": {

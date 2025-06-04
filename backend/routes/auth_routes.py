@@ -11,6 +11,7 @@ def register():
     data = request.get_json()
     username = data.get('username')
     password = data.get('password')
+    nickname = data.get('nickname', username)
 
     # Validate input
     if not username or not password:
@@ -18,7 +19,7 @@ def register():
 
     try:
         # Attempt to register the user
-        new_user = register_user(username, password)
+        new_user = register_user(username, password, nickname)
         return jsonify({"id": new_user.id, "username": new_user.username}), 201
     except ValueError as e:
         # Handle errors such as username already existing

@@ -8,6 +8,7 @@ class User(db.Model):
     password_hash = db.Column(db.String(512), nullable=False)
     bio = db.Column(db.String(255), default='')
     profile_picture_url = db.Column(db.String(255), default='')
+    nickname = db.Column(db.String(64), default='')
 
     def to_dict(self):
         return {
