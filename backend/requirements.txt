@@ -8,3 +8,4 @@ pytest-flask
 pytest-cov
 Flask-Migrate
 faker
+flask-cors

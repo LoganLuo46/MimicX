@@ -1,10 +1,11 @@
 import axios from 'axios';
 
-const baseURL = process.env.VITE_API_BASE || '';
+const baseURL = import.meta.env.VITE_API_BASE || '';
 
 export const axiosInstance = axios.create({
   baseURL,
   timeout: 15000,
+  withCredentials: true, // 如果你使用 JWT + cookie 登录，建议加上
 });
 
 // Request interceptor
@@ -17,4 +18,4 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => Promise.reject(error)
-); 
+);

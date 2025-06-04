@@ -1,4 +1,5 @@
 from flask import Flask, jsonify
+from flask_cors import CORS
 from config import SQLALCHEMY_DATABASE_URI, SQLALCHEMY_TRACK_MODIFICATIONS, JWT_SECRET_KEY, SECRET_KEY
 from extensions import db, jwt, migrate
 from routes.auth_routes import auth_routes
@@ -15,7 +16,7 @@ from routes.retweet_routes import retweet_routes
 
 def create_app():
     app = Flask(__name__)
-    
+    CORS(app, supports_credentials=True)
     app.config["SQLALCHEMY_DATABASE_URI"] = SQLALCHEMY_DATABASE_URI
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = SQLALCHEMY_TRACK_MODIFICATIONS
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -36,9 +37,8 @@ def create_app():
     app.register_blueprint(like_routes)
     app.register_blueprint(retweet_routes)
 
+    @app.route("/")
+    def index():
+        return {"status": "ok"}, 200
     
     return app
-
-if __name__ == "__main__":
-    app = create_app()
-    app.run(debug=True, port=5001)

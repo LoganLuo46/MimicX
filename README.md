@@ -1,122 +1,78 @@
-# Twitter API
 
-A Flask-based social media API that supports user authentication, posting, following, and blocking functionalities.
+# Full‑Stack Project – Setup & Usage Guide
 
-## Authors
-- Shao Jin
-- Liming Luo
+## 🚀 Quick Start (Docker Compose)
 
-## Features
-- User authentication (register/login)
-- Post creation and management
-- Follow/unfollow users
-- Block/unblock users
-- Feed pagination
-- JWT-based authentication
-
-## Prerequisites
-- Python 3.9+
-- Docker and Docker Compose
-- pip (Python package manager)
-
-## Setup and Installation
-
-## Backend:
 ```bash
+# from the repository root
+docker compose up --build          # build + start db + backend + frontend
+```
+
+| Service            | URL                          |
+|--------------------|------------------------------|
+| React + NGINX      | <http://localhost:3000>      |
+| Flask API          | <http://localhost:5050>      |
+
+
+Stop everything:
+
+```bash
+docker compose down
+```
+
+---
+
+### Need fake data? Seeding (manual) 
+
+```bash
+# while the compose stack is running
+docker compose exec backend python seed_data.py
+```
+
+### If you want to run things manually, and start postgresql in your own computer
+## 🛠 Back‑End (Flask)
+
+```bash
+# optional native run (outside Docker)
 cd backend
-```
-
-### 1. Database Setup
-Start the PostgreSQL database using Docker:
-```bash
-docker compose up -d
-```
-
-### 2. Python Dependencies
-Install the required Python packages:
-```bash
 pip install -r requirements.txt
+flask run --host 0.0.0.0 --port 5050
 ```
 
-### 3. Initialize Database
-For first-time setup, initialize the database schema:
-```python
-python
->>> from app import create_app
->>> from extensions import db
->>> from models import user
->>> app = create_app()
->>> with app.app_context():
-...     db.create_all()
-```
-### 4. Seed the Database with Sample Data
-The project includes a script to populate the database with fake data (25 profiles, 200 tweets, etc.).
+---
+
+## 🔗 Example API Calls
+
 ```bash
-python seed_data.py
+# Register
+curl -X POST http://localhost:5050/register \
+     -H "Content-Type: application/json" \
+     -d '{"username":"demo","password":"pass"}'
+
+# Login
+curl -X POST http://localhost:5050/login \
+     -H "Content-Type: application/json" \
+     -d '{"username":"demo","password":"pass"}'
 ```
 
-### 5. Run the Application
-Start the Flask application:
+---
+## 💻 Front‑End (React + Vite)
+
 ```bash
-python app.py
+cd frontend
+npm install
+npm run dev          # http://localhost:5173
 ```
 
-## API Usage Examples
+---
 
-### Register a New User
-```bash
-curl -X POST http://127.0.0.1:5000/register \
-  -H "Content-Type: application/json" \
-  -d '{"username": "testuser", "password": "password123"}'
-```
+### ✅ Testing Commands
 
-### Login
-```bash
-curl -X POST http://127.0.0.1:5000/login \
-  -H "Content-Type: application/json" \
-  -d '{"username": "testuser", "password": "password123"}'
-```
+| Target          | Command                                     |
+|-----------------|---------------------------------------------|
+| Back‑end tests  | `cd backend && make test`                                 |
+| Back‑end cover  | `cd backend && make coverage` / `make coverage-html`      |
+| Front‑end tests | `cd frontend && npm test`                   |
+| FE coverage     | `cd frontend && npm run test:coverage`      |
 
-## Testing
-
-### Run Basic Tests
-```bash
-make test
-```
-
-### Run Tests with Coverage
-```bash
-make coverage
-```
-
-### Generate Coverage HTML Report
-```bash
-make coverage-html
-```
-
-## frontend:
-1. **go to frontend folder**:
-  ```bash
-   cd frontend
-   ```
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Start the development server**:
-   ```bash
-   npm run dev
-   ```
-   The app will be available at the local URL shown in your terminal (usually http://localhost:5173).
-
-4. **test**:
-   ```bash
-   npm test
-   ```
-   The app will test all the tests.
-
-   ```bash
-   npm run test:coverage
-   ```
-   The app will generate test report.
+---

@@ -10,9 +10,10 @@
     "allowSyntheticDefaultImports": true,
     "jsx": "react-jsx",
     "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "skipLibCheck": true
   },
-  "include": ["src"],
+  "include": ["src", "src/types"],
   "references": [
     { "path": "./tsconfig.app.json" },
     { "path": "./tsconfig.node.json" }
