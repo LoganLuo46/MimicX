@@ -74,22 +74,3 @@ def refresh_feed(user_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 400
 
-# @post_routes.route('/feed/refresh', methods=['GET'])
-# @login_required
-# def refresh_feed(user_id):
-#     """
-#     Refresh tweet feed to get the next page
-#     """
-#     try:
-#         current_page = session.get('current_feed_page', 1)
-#         next_page = current_page + 1
-        
-#         feed_data = refresh_posts_feed(user_id, next_page)
-        
-#         if feed_data is None:
-#             return jsonify({"message": "No more posts available"}), 204
-            
-#         session['current_feed_page'] = next_page
-#         return jsonify(feed_data), 200
-#     except Exception as e:
-#         return jsonify({"error": str(e)}), 400

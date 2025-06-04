@@ -6,6 +6,7 @@ from routes.auth_routes import auth_routes
 from routes.user_routes import user_routes 
 from routes.block_routes import block_routes
 from routes.post_routes import post_routes
+from routes.comment_routes import comment_routes
 from routes.follow_routes import follow_bp
 from flask_jwt_extended import JWTManager
 from routes.like_routes import like_routes
@@ -36,7 +37,7 @@ def create_app():
     app.register_blueprint(follow_bp)
     app.register_blueprint(like_routes)
     app.register_blueprint(retweet_routes)
-
+    app.register_blueprint(comment_routes)
     @app.route("/")
     def index():
         return {"status": "ok"}, 200
