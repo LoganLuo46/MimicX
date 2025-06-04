@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { fetchTweets, fetchReplies } from '../services/tweetAPI';
-import type { Tweet } from '../services/tweetAPI';
+import { fetchTweetFeed, fetchCommentsByPostId } from '../services/tweetAPI';
+import type { Tweet, Comment } from '../services/tweetAPI';
 import { TweetCard } from '../components/TweetCard';
 
 export function RepliesPage() {
   const { tweetId } = useParams<{ tweetId: string }>();
   const [tweet, setTweet] = useState<Tweet | null>(null);
-  const [replies, setReplies] = useState<Tweet[]>([]);
+  const [replies, setReplies] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
@@ -15,10 +15,10 @@ export function RepliesPage() {
   useEffect(() => {
     async function loadData() {
       setLoading(true);
-      const tweets = await fetchTweets();
+      const tweets = await fetchTweetFeed();
       const found = tweets.find(t => t.id === tweetId);
       setTweet(found || null);
-      const replyList = await fetchReplies(tweetId || '');
+      const replyList = await fetchCommentsByPostId(tweetId || '');
       setReplies(replyList);
       setLoading(false);
       console.log('Replies for tweetId', tweetId, replyList);
@@ -41,9 +41,9 @@ export function RepliesPage() {
           <ul className="space-y-4">
             {replies.map(reply => (
               <li key={reply.id} className="border rounded p-3 bg-gray-50">
-                <div className="font-semibold">{reply.author.nickname}</div>
+                <div className="font-semibold">{reply.user_id}</div>
                 <div className="text-xs text-gray-500 mb-1">
-                  {new Date(reply.createdAt).toLocaleString()}
+                  {new Date(reply.timestamp).toLocaleString()}
                 </div>
                 <div>{reply.content}</div>
               </li>

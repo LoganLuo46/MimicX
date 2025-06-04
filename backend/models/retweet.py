@@ -7,7 +7,10 @@ class Retweet(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     post_id = db.Column(db.Integer, db.ForeignKey('posts.id', ondelete='CASCADE'), nullable=False)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
-
+    __table_args__ = (
+        db.UniqueConstraint('user_id', 'post_id',
+                            name='uq_user_post_retweet'),
+    )
     # Add relationships
     user = db.relationship('User', backref=db.backref('retweets', lazy=True))
     post = db.relationship('Post', backref=db.backref('retweets', lazy=True))

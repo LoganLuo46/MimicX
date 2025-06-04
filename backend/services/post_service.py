@@ -1,161 +1,147 @@
 # services/post_service.py
-
-from models.post import Post
-from extensions import db
-from utils.validators import validate_tweet_content
-from sqlalchemy import desc, and_, not_
-from services.follow_service import get_following_ids
-from models.retweet import Retweet
-from models.user import User
-from sqlalchemy import or_
-from models.user import User
-from models.block import Block
 from datetime import datetime
+from sqlalchemy import func, and_, desc
+from extensions import db
+from models.post import Post
+from models.retweet import Retweet
+from models.like import Like
+from models.block import Block
+from services.follow_service import get_following_ids
 
+# ──────────────────────────────────────────────────────────
+# 基础：发帖 / 删帖
+# ──────────────────────────────────────────────────────────
 def create_post(user_id: int, content: str) -> dict:
-    """Create a new post"""
     if len(content) > 280:
-        raise ValueError("Content exceeds maximum length of 280 characters")
-    
+        raise ValueError("Content exceeds 280 characters")
     post = Post(user_id=user_id, content=content)
     db.session.add(post)
     db.session.commit()
     return post.to_dict()
 
 def delete_post_by_id(user_id: int, post_id: int) -> bool:
-    """Delete a post by ID"""
     post = Post.query.get(post_id)
-    if not post:
+    if not post or post.user_id != int(user_id):
         return False
-    if post.user_id != int(user_id):  # Ensure user_id is compared as integer
-        return False
-    
     db.session.delete(post)
     db.session.commit()
     return True
 
+# ──────────────────────────────────────────────────────────
+# Feed / Refresh
+# ──────────────────────────────────────────────────────────
 def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
     """
-    Get posts feed including retweets, excluding blocked users.
-    Args:
-        user_id: ID of the current user.
-        page: Current page number for pagination.
-        per_page: Number of posts per page.
-    Returns:
-        A dictionary containing posts, pagination info, and metadata.
+    返回关注用户+自己 的原帖 + 转发（按时间倒序），
+    并排除互相屏蔽的用户；每条记录带：
+      like_count, liked_by_me, retweet_count, retweeted_by_me
     """
-    from models.retweet import Retweet
-    from models.block import Block
-    from sqlalchemy import func
+    # ① 关注 + 自己
+    followed_ids = [int(i) for i in get_following_ids(user_id)] + [user_id]
 
-    try:
-        print(f"🔥 get_posts_feed for user_id {user_id}, page {page}")
+    if not followed_ids:
+        return _empty_feed(page)
 
-        # Step 1: Get IDs of users the current user follows, including self
-        following_ids = [int(id) for id in get_following_ids(user_id) + [user_id]]
-        print(f"🔥 following_ids + self: {following_ids}")
+    # ② 过滤被屏蔽 / 屏蔽我的
+    blocked_ids = {
+        *{b[0] for b in db.session.query(Block.blocked_id)
+                               .filter(Block.blocker_id == user_id)},
+        *{b[0] for b in db.session.query(Block.blocker_id)
+                               .filter(Block.blocked_id == user_id)}
+    }
+    allowed_ids = [i for i in followed_ids if i not in blocked_ids]
+    if not allowed_ids:
+        return _empty_feed(page)
 
-        if not following_ids:
-            return {
-                "posts": [],
-                "has_more": False,
-                "total": 0,
-                "current_page": page,
-                "next_page": None
-            }
+    # ③ 子查询：我是否点过赞 / 转发过
+    def liked_by_me_sq(uid):
+        return db.session.query(func.count(Like.id))\
+            .filter(and_(Like.post_id == Post.id, Like.user_id == uid))\
+            .correlate(Post).as_scalar()
 
-        # Step 2: Get blocked and blocking users
-        blocked_users = db.session.query(Block.blocked_id).filter(Block.blocker_id == user_id).all()
-        blocking_users = db.session.query(Block.blocker_id).filter(Block.blocked_id == user_id).all()
-        blocked_ids = set([id[0] for id in blocked_users + blocking_users])
+    def retweeted_by_me_sq(uid):
+        return db.session.query(func.count(Retweet.id))\
+            .filter(and_(Retweet.post_id == Post.id, Retweet.user_id == uid))\
+            .correlate(Post).as_scalar()
 
-        # Step 3: Filter allowed user IDs (exclude blocked users)
-        allowed_user_ids = [int(id) for id in following_ids if id not in blocked_ids]
-        print(f"🔥 allowed_user_ids after filtering blocked users: {allowed_user_ids}")
+    # ④ 原帖 SELECT
+    post_q = db.session.query(
+        Post.id.label('post_id'),
+        Post.user_id.label('author_id'),
+        Post.content.label('content'),
+        Post.created_at.label('created_at'),
+        db.literal(False).label('is_retweet'),
+        db.literal(None).label('retweeter_id'),
+        db.literal(None).label('retweet_created_at'),
+        Post.like_count.label('like_count'),
+        Post.retweet_count.label('retweet_count'),
+        liked_by_me_sq(user_id).label('liked_by_me'),
+        retweeted_by_me_sq(user_id).label('retweeted_by_me'),
+    ).filter(Post.user_id.in_(allowed_ids))
 
-        if not allowed_user_ids:
-            return {
-                "posts": [],
-                "has_more": False,
-                "total": 0,
-                "current_page": page,
-                "next_page": None
-            }
+    # ⑤ 转发 SELECT
+    retweet_q = db.session.query(
+        Post.id.label('post_id'),
+        Post.user_id.label('author_id'),
+        Post.content.label('content'),
+        Retweet.created_at.label('created_at'),
+        db.literal(True).label('is_retweet'),
+        Retweet.user_id.label('retweeter_id'),
+        Retweet.created_at.label('retweet_created_at'),
+        Post.like_count.label('like_count'),
+        Post.retweet_count.label('retweet_count'),
+        liked_by_me_sq(user_id).label('liked_by_me'),
+        retweeted_by_me_sq(user_id).label('retweeted_by_me'),
+    ).join(Post, Post.id == Retweet.post_id)\
+     .filter(Retweet.user_id.in_(allowed_ids))
 
-        # Step 4: Query original posts
-        post_query = db.session.query(
-            Post.id.label('post_id'),
-            Post.user_id.label('author_id'),
-            Post.content.label('content'),
-            Post.created_at.label('created_at'),  # ⭐给Post的created_at明确label
-            db.literal(False).label('is_retweet'),
-            db.literal(None).label('retweeter_id'),
-            db.literal(None).label('retweet_created_at')
-        ).filter(Post.user_id.in_(allowed_user_ids))
+    # ⑥ 合并并按时间倒序
+    union_sq = post_q.union_all(retweet_q).subquery('u')
+    feed_q = db.session.query(union_sq).order_by(
+        func.coalesce(union_sq.c.retweet_created_at,
+                      union_sq.c.created_at).desc()
+    )
 
-        # Step 5: Query retweets
-        retweet_query = db.session.query(
-            Post.id.label('post_id'),
-            Post.user_id.label('author_id'),
-            Post.content.label('content'),
-            Retweet.created_at.label('created_at'),  # ⭐给Retweet的created_at明确label
-            db.literal(True).label('is_retweet'),
-            Retweet.user_id.label('retweeter_id'),
-            Retweet.created_at.label('retweet_created_at')
-        ).join(Post, Post.id == Retweet.post_id)\
-        .filter(Retweet.user_id.in_(allowed_user_ids))
+    total = feed_q.count()
+    rows  = feed_q.offset((page - 1) * per_page).limit(per_page).all()
 
-        # 加一个行内给subquery起名字
-        posts_and_retweets = post_query.union_all(retweet_query).subquery('posts_and_retweets')
+    posts = [{
+        "post_id": r.post_id,
+        "author_id": r.author_id,
+        "content": r.content,
+        "created_at": r.created_at.isoformat(),
+        "is_retweet": r.is_retweet,
+        "retweeter_id": r.retweeter_id,
+        "retweet_created_at": (
+            r.retweet_created_at.isoformat() if r.retweet_created_at else None
+        ),
+        "like_count": r.like_count,
+        "liked_by_me": bool(r.liked_by_me),
+        "retweet_count": r.retweet_count,
+        "retweeted_by_me": bool(r.retweeted_by_me),
+    } for r in rows]
 
-        # 然后用这个名字继续query
-        feed_query = db.session.query(posts_and_retweets).order_by(
-            func.coalesce(posts_and_retweets.c.retweet_created_at, posts_and_retweets.c.created_at).desc()
-        )
-
-        # Step 8: Pagination
-        total = feed_query.count()
-        feed_items = feed_query.offset((page - 1) * per_page).limit(per_page).all()
-
-        # Step 9: Format posts
-        posts_list = []
-        for item in feed_items:
-            posts_list.append({
-                "post_id": item.post_id,
-                "author_id": item.author_id,
-                "content": item.content,
-                "created_at": item.created_at.isoformat(),
-                "is_retweet": item.is_retweet,
-                "retweeter_id": item.retweeter_id,
-                "retweet_created_at": item.retweet_created_at.isoformat() if item.retweet_created_at else None
-            })
-
-        # Step 10: Determine pagination info
-        has_more = (page * per_page) < total
-        next_page = page + 1 if has_more else None
-
-        return {
-            "posts": posts_list,
-            "has_more": has_more,
-            "total": total,
-            "current_page": page,
-            "next_page": next_page
-        }
-
-    except Exception as e:
-        print(f"🔥 Error in get_posts_feed: {e}")
-        return {
-            "posts": [],
-            "has_more": False,
-            "total": 0,
-            "current_page": page,
-            "next_page": None,
-            "error": str(e)
-        }
+    has_more = page * per_page < total
+    return {
+        "posts": posts,
+        "has_more": has_more,
+        "total": total,
+        "current_page": page,
+        "next_page": page + 1 if has_more else None
+    }
 
 def refresh_posts_feed(user_id: int, page: int = 1) -> dict:
-    """Refresh posts feed with next page"""
-    feed_data = get_posts_feed(user_id, page=page)
-    if not feed_data["posts"]:
-        return None  # 返回 None 表示没有更多推文
-    return feed_data
+    data = get_posts_feed(user_id, page)
+    return data if data["posts"] else None
+
+# ──────────────────────────────────────────────────────────
+# Helper
+# ──────────────────────────────────────────────────────────
+def _empty_feed(page: int):
+    return {
+        "posts": [],
+        "has_more": False,
+        "total": 0,
+        "current_page": page,
+        "next_page": None
+    }

@@ -5,6 +5,10 @@ export interface Tweet {
   user_id: string;
   content: string;
   timestamp: string;
+  like_count: number;
+  liked_by_me: boolean;
+  retweet_count: number;
+  retweeted_by_me: boolean;
 }
 
 export interface Comment {
@@ -55,4 +59,32 @@ export async function fetchCommentsByPostId(postId: string): Promise<Comment[]> 
 export async function createComment(postId: string, content: string): Promise<Comment> {
   const res = await axiosInstance.post<Comment>(`/posts/${postId}/comments`, { content });
   return res.data;
+}
+
+/** 点赞 Tweet */
+export async function likeTweet(tweetId: string | number): Promise<number> {
+  const { data } = await axiosInstance.post<{ like_count: number }>(`/like/${tweetId}`);
+  return data.like_count;              // 返回最新点赞数
+}
+
+/** 取消点赞 Tweet */
+export async function unlikeTweet(tweetId: string | number): Promise<number> {
+  const { data } = await axiosInstance.delete<{ like_count: number }>(`/like/${tweetId}`);
+  return data.like_count;
+}
+
+/** 转发 */
+export async function retweet(postId: string | number) {
+  const { data } = await axiosInstance.post<{ retweet_count: number; retweeted: boolean }>(
+    `/retweet/${postId}`
+  );
+  return data;
+}
+
+/** 取消转发 */
+export async function unretweet(postId: string | number) {
+  const { data } = await axiosInstance.delete<{ retweet_count: number; retweeted: boolean }>(
+    `/retweet/${postId}`
+  );
+  return data;
 }

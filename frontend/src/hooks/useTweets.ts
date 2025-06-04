@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetchTweets } from '../services/tweetAPI';
+import { fetchTweetFeed } from '../services/tweetAPI';
 import type { Tweet } from '../services/tweetAPI';
 
 interface UseTweetsResult {
@@ -18,7 +18,7 @@ export function useTweets(): UseTweetsResult {
     try {
       setIsLoading(true);
       setError(null);
-      const tweets = await fetchTweets();
+      const tweets = await fetchTweetFeed();
       setData(tweets);
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to fetch tweets'));
