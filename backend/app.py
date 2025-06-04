@@ -13,7 +13,7 @@ from routes.like_routes import like_routes
 from datetime import timedelta
 from utils.error_handlers import register_error_handlers
 from routes.retweet_routes import retweet_routes
-
+import models
 
 def create_app():
     app = Flask(__name__)
@@ -38,11 +38,13 @@ def create_app():
     app.register_blueprint(like_routes)
     app.register_blueprint(retweet_routes)
     app.register_blueprint(comment_routes)
+
     @app.route("/")
     def index():
         return {"status": "ok"}, 200
-    import models
+
     return app
+
 if __name__ == "__main__":
     app = create_app()
     app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=True)

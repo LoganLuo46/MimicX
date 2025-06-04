@@ -21,6 +21,8 @@ const NavBar = () => {
           <NavLink to="/profile/me" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             My Profile
           </NavLink>
+          <NavLink to="/following">Following_list</NavLink>
+          <NavLink to="/blocked-users">Blocked_list</NavLink>
           <button onClick={handleLogout} className="nav-link logout-btn">
             Logout
           </button>

@@ -32,7 +32,7 @@ export function TweetList() {
         <TweetCard
           key={tweet.id}
           tweet={tweet}
-          onAuthorClick={() => navigate(`/profile/${tweet.author.id}`)}
+          onAuthorClick={() => navigate(`/profile/${tweet.user_id}`)}
         />
       ))}
     </div>

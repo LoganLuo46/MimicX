@@ -2,7 +2,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useTweets } from './useTweets';
 
 jest.mock('../services/tweetAPI', () => ({
-  fetchTweets: jest.fn(() => Promise.resolve([])),
+  fetchTweetFeed: jest.fn(() => Promise.resolve([])),
   postTweet: jest.fn(() => Promise.resolve({})),
 }));
 

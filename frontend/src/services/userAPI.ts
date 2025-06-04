@@ -8,6 +8,7 @@ export interface User {
   bio?: string;
   avatar?: string;
   profile_picture_url?: string;
+  password?: string;
 }
 
 export interface SignupInfo {

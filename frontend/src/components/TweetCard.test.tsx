@@ -14,9 +14,13 @@ jest.mock('react-router-dom', () => {
 /* -- fixture ------------------------------------------------------------ */
 const tweet = {
   id: '1',
+  user_id: 'u1',
   content: 'Hello\nWorld',
-  author: { id: 'u1', nickname: 'Nick', username: 'nick1' },
-  createdAt: '2023-01-01T00:00:00Z',
+  timestamp: '2023-01-01T00:00:00Z',
+  like_count: 0,
+  liked_by_me: false,
+  retweet_count: 0,
+  retweeted_by_me: false,
 };
 
 describe('TweetCard', () => {
@@ -31,7 +35,7 @@ describe('TweetCard', () => {
 
     // 多行文本整体匹配
     expect(screen.getByText(/Hello\s*World/)).toBeInTheDocument();
-    expect(screen.getByText('Nick')).toBeInTheDocument();
+    expect(screen.getByText(tweet.user_id)).toBeInTheDocument();
   });
 
   it('fires onAuthorClick when nickname clicked', () => {
@@ -41,11 +45,11 @@ describe('TweetCard', () => {
         <TweetCard tweet={tweet} onAuthorClick={onAuthorClick} />
       </MemoryRouter>
     );
-    fireEvent.click(screen.getByText('Nick'));
+    fireEvent.click(screen.getByText(tweet.user_id));
     expect(onAuthorClick).toHaveBeenCalledTimes(1);
   });
 
-  it('contains a <time> element for createdAt', () => {
+  it('contains a <time> element for timestamp', () => {
     const { container } = render(
       <MemoryRouter>
         <TweetCard tweet={tweet} />

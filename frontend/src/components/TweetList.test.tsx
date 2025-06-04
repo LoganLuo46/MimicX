@@ -7,21 +7,34 @@ import { TweetList } from './TweetList';
 /* --- mock useTweets ----------------------------------------------------- */
 const useTweetsMock = jest.fn();
 jest.mock('../hooks/useTweets', () => ({
-  useTweets: () => useTweetsMock(),
+  useTweets: () => ({
+    data: sampleTweets,
+    isLoading: false,
+    error: null,
+    refetch: jest.fn()
+  })
 }));
 
 const sampleTweets = [
   {
     id: '1',
+    user_id: 'u1',
     content: 'Tweet 1',
-    author: { id: 'u1', nickname: 'A', username: 'a' },
-    createdAt: '2023-01-01',
+    timestamp: '2023-01-01T00:00:00Z',
+    like_count: 0,
+    liked_by_me: false,
+    retweet_count: 0,
+    retweeted_by_me: false,
   },
   {
     id: '2',
+    user_id: 'u2',
     content: 'Tweet 2',
-    author: { id: 'u2', nickname: 'B', username: 'b' },
-    createdAt: '2023-01-02',
+    timestamp: '2023-01-02T00:00:00Z',
+    like_count: 0,
+    liked_by_me: false,
+    retweet_count: 0,
+    retweeted_by_me: false,
   },
 ];
 
@@ -62,7 +75,7 @@ describe('TweetList', () => {
     expect(refetch).toHaveBeenCalled();
   });
 
-  it('shows “No tweets” message', () => {
+  it('shows "No tweets" message', () => {
     useTweetsMock.mockReturnValue({
       data: [],
       isLoading: false,
@@ -93,5 +106,45 @@ describe('TweetList', () => {
     );
     expect(screen.getByText('Tweet 1')).toBeInTheDocument();
     expect(screen.getByText('Tweet 2')).toBeInTheDocument();
+  });
+
+  it('renders tweets', () => {
+    render(
+      <MemoryRouter>
+        <TweetList />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Hello World')).toBeInTheDocument();
+    expect(screen.getByText('Another Tweet')).toBeInTheDocument();
+  });
+
+  it('renders empty state when no tweets', () => {
+    jest.spyOn(require('../hooks/useTweets'), 'useTweets').mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+      refetch: jest.fn()
+    });
+    render(
+      <MemoryRouter>
+        <TweetList />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('No tweets to display')).toBeInTheDocument();
+  });
+
+  it('renders loading state', () => {
+    jest.spyOn(require('../hooks/useTweets'), 'useTweets').mockReturnValue({
+      data: [],
+      isLoading: true,
+      error: null,
+      refetch: jest.fn()
+    });
+    render(
+      <MemoryRouter>
+        <TweetList />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { fetchTweets, createReply } from '../services/tweetAPI';
+import { fetchTweetFeed, createComment } from '../services/tweetAPI';
 import type { Tweet } from '../services/tweetAPI';
 import { TweetCard } from '../components/TweetCard';
 
@@ -20,7 +20,7 @@ export function ReplyTweet() {
   useEffect(() => {
     async function loadTweet() {
       setLoading(true);
-      const tweets = await fetchTweets();
+      const tweets = await fetchTweetFeed();
       const found = tweets.find(t => t.id === tweetId);
       setTweet(found || null);
       setLoading(false);
@@ -31,7 +31,7 @@ export function ReplyTweet() {
   const onSubmit = async (data: ReplyForm) => {
     if (!tweetId) return;
     setIsSubmitting(true);
-    await createReply(tweetId, data.content);
+    await createComment(tweetId, data.content);
     setIsSubmitting(false);
     setTimeout(() => {
       navigate(`/tweet/${tweetId}/replies`, { replace: true });

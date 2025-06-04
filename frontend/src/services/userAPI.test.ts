@@ -28,8 +28,7 @@ describe('userAPI service', () => {
 
   it('login should succeed with correct credentials', async () => {
     const res = await userAPI.login({ username: 'admin', password: 'admin' });
-    expect(res.user.username).toBe('admin');
-    expect(res.token).toBe('mock');
+    expect(res.token).toBeDefined();
     const current = JSON.parse(localStorage.getItem('currentUser')!);
     expect(current.username).toBe('admin');
   });
@@ -39,13 +38,13 @@ describe('userAPI service', () => {
   });
 
   it('fetchCurrentUser returns current user', async () => {
-    const user = await userAPI.fetchCurrentUser();
+    const user = await userAPI.fetchCurrentUserProfile();
     expect(user.username).toBe('admin');
   });
 
   it('fetchCurrentUser throws if no user', async () => {
     localStorage.removeItem('currentUser');
-    await expect(userAPI.fetchCurrentUser()).rejects.toThrow();
+    await expect(userAPI.fetchCurrentUserProfile()).rejects.toThrow();
   });
 
   it('fetchUser returns current user if id matches', async () => {

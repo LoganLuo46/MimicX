@@ -9,6 +9,9 @@ import { PostTweet } from '../pages/PostTweet';
 import ProtectedRoute from './ProtectedRoute';
 import { ReplyTweet } from '../pages/ReplyTweet';
 import { RepliesPage } from '../pages/RepliesPage';
+import FollowingListPage from '../pages/FollowingListPage';
+import BlockedListPage from '../pages/BlockedListPage';
+import SearchUsersPage from '../pages/SearchUsersPage';
 
 const NotFound = () => <div>Not Found</div>;
 
@@ -50,8 +53,10 @@ const router = createBrowserRouter([
           {
             path: 'tweet/:tweetId/replies',
             element: <RepliesPage />
-          }
-          
+          },
+          { path: 'following', element: <FollowingListPage/> },
+          { path: 'blocked-users', element: <BlockedListPage/> },
+          { path: 'search-users', element: <SearchUsersPage/> },
         ]
       }
     ],

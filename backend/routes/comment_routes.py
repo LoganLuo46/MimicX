@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from models import db, Comment, Post
+from extensions import db
+from models import Comment, Post
 
 comment_routes = Blueprint("comment", __name__)
 
