@@ -4,7 +4,7 @@ export interface Tweet {
   id: string;
   user_id: string;
   content: string;
-  timestamp: string;
+  created_at: string;
   like_count: number;
   liked_by_me: boolean;
   retweet_count: number;

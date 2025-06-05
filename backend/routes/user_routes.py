@@ -6,9 +6,25 @@ from services.user_service import update_user_profile
 
 user_routes = Blueprint('user', __name__)
 
+@user_routes.route('/profile', methods=['GET'])
+@login_required
+def get_current_profile(current_user_id):
+    from models import User
+    user = User.query.get(current_user_id)
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+
+    return jsonify({
+        "id": user.id,
+        "username": user.username,
+        "nickname": user.nickname,
+        "profile_picture_url": user.profile_picture_url,
+        "bio": user.bio
+    }), 200
+
 @user_routes.route('/profile/<int:user_id>', methods=['GET'])
 @login_required
-def get_profile(user_id):
+def get_profile(current_user_id, user_id):
     from models import User
     user = User.query.get(user_id)
     if not user:

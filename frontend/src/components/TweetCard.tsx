@@ -13,7 +13,7 @@ interface TweetCardProps {
 
 export function TweetCard({ tweet, className = '', onAuthorClick }: TweetCardProps) {
   const navigate = useNavigate();
-  const formattedDate = new Date(tweet.timestamp).toLocaleString();
+  const formattedDate = new Date(tweet.created_at).toLocaleString();
 
   // ★ 本地状态：是否已点赞 & 点赞数
   const [liked, setLiked] = useState<boolean>(tweet.liked_by_me ?? false);
@@ -69,7 +69,7 @@ export function TweetCard({ tweet, className = '', onAuthorClick }: TweetCardPro
           >
             {tweet.user_id}
           </h3>
-          <time className="text-xs text-gray-400 ml-2" dateTime={tweet.timestamp}>
+          <time className="text-xs text-gray-400 ml-2" dateTime={tweet.created_at}>
             {formattedDate}
           </time>
         </div>

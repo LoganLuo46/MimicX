@@ -16,7 +16,7 @@ const tweet = {
   id: '1',
   user_id: 'u1',
   content: 'Hello\nWorld',
-  timestamp: '2023-01-01T00:00:00Z',
+  created_at: '2023-01-01T00:00:00Z',
   like_count: 0,
   liked_by_me: false,
   retweet_count: 0,

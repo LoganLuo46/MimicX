@@ -66,8 +66,8 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
 
     # ④ 原帖 SELECT
     post_q = db.session.query(
-        Post.id.label('post_id'),
-        Post.user_id.label('author_id'),
+        Post.id.label('id'),
+        Post.user_id.label('user_id'),
         Post.content.label('content'),
         Post.created_at.label('created_at'),
         db.literal(False).label('is_retweet'),
@@ -81,8 +81,8 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
 
     # ⑤ 转发 SELECT
     retweet_q = db.session.query(
-        Post.id.label('post_id'),
-        Post.user_id.label('author_id'),
+        Post.id.label('id'),
+        Post.user_id.label('user_id'),
         Post.content.label('content'),
         Retweet.created_at.label('created_at'),
         db.literal(True).label('is_retweet'),
@@ -106,8 +106,8 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
     rows  = feed_q.offset((page - 1) * per_page).limit(per_page).all()
 
     posts = [{
-        "post_id": r.post_id,
-        "author_id": r.author_id,
+        "id": r.id,
+        "user_id": r.user_id,
         "content": r.content,
         "created_at": r.created_at.isoformat(),
         "is_retweet": r.is_retweet,

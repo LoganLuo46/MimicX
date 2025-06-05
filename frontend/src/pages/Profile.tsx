@@ -67,7 +67,9 @@ export function Profile() {
 
         // ② 拿推文
         const all = await fetchTweetFeed();
-        setTweets(all.filter(t => t.user_id === profile.id));
+        // 只过滤出当前用户的推文
+        const userTweets = all.filter(t => t.user_id === profile.id);
+        setTweets(userTweets);
       } catch (err) {
         console.error('Profile load error', err);
         setError(err instanceof Error ? err.message : 'Failed to load profile');
