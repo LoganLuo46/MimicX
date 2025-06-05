@@ -67,7 +67,7 @@ export function TweetCard({ tweet, className = '', onAuthorClick }: TweetCardPro
             className={`font-bold text-lg text-blue-700 cursor-pointer`}
             onClick={onAuthorClick}
           >
-            {tweet.user_id}
+            {tweet.user_nickname || tweet.username}
           </h3>
           <time className="text-xs text-gray-400 ml-2" dateTime={tweet.created_at}>
             {formattedDate}

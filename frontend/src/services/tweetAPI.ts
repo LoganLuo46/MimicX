@@ -9,6 +9,8 @@ export interface Tweet {
   liked_by_me: boolean;
   retweet_count: number;
   retweeted_by_me: boolean;
+  user_nickname: string;
+  username: string;
 }
 
 export interface Comment {

@@ -21,6 +21,8 @@ const tweet = {
   liked_by_me: false,
   retweet_count: 0,
   retweeted_by_me: false,
+  user_nickname: 'Test User',
+  username: 'testuser',
 };
 
 describe('TweetCard', () => {
@@ -35,7 +37,7 @@ describe('TweetCard', () => {
 
     // 多行文本整体匹配
     expect(screen.getByText(/Hello\s*World/)).toBeInTheDocument();
-    expect(screen.getByText(tweet.user_id)).toBeInTheDocument();
+    expect(screen.getByText(tweet.user_nickname)).toBeInTheDocument();
   });
 
   it('fires onAuthorClick when nickname clicked', () => {
@@ -45,7 +47,7 @@ describe('TweetCard', () => {
         <TweetCard tweet={tweet} onAuthorClick={onAuthorClick} />
       </MemoryRouter>
     );
-    fireEvent.click(screen.getByText(tweet.user_id));
+    fireEvent.click(screen.getByText(tweet.user_nickname));
     expect(onAuthorClick).toHaveBeenCalledTimes(1);
   });
 

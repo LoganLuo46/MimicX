@@ -7,6 +7,7 @@ from models.retweet import Retweet
 from models.like import Like
 from models.block import Block
 from services.follow_service import get_following_ids
+from models.user import User
 
 # ──────────────────────────────────────────────────────────
 # 基础：发帖 / 删帖
@@ -77,7 +78,10 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
         Post.retweet_count.label('retweet_count'),
         liked_by_me_sq(user_id).label('liked_by_me'),
         retweeted_by_me_sq(user_id).label('retweeted_by_me'),
-    ).filter(Post.user_id.in_(allowed_ids))
+        User.nickname.label('user_nickname'),
+        User.username.label('username'),
+    ).join(User, User.id == Post.user_id)\
+     .filter(Post.user_id.in_(allowed_ids))
 
     # ⑤ 转发 SELECT
     retweet_q = db.session.query(
@@ -92,7 +96,10 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
         Post.retweet_count.label('retweet_count'),
         liked_by_me_sq(user_id).label('liked_by_me'),
         retweeted_by_me_sq(user_id).label('retweeted_by_me'),
+        User.nickname.label('user_nickname'),
+        User.username.label('username'),
     ).join(Post, Post.id == Retweet.post_id)\
+     .join(User, User.id == Post.user_id)\
      .filter(Retweet.user_id.in_(allowed_ids))
 
     # ⑥ 合并并按时间倒序
@@ -119,6 +126,8 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
         "liked_by_me": bool(r.liked_by_me),
         "retweet_count": r.retweet_count,
         "retweeted_by_me": bool(r.retweeted_by_me),
+        "user_nickname": r.user_nickname,
+        "username": r.username,
     } for r in rows]
 
     has_more = page * per_page < total
