@@ -11,7 +11,10 @@
     "jsx": "react-jsx",
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "declaration": false,
+    "isolatedModules": true,
+    "noEmit": true
   },
   "include": ["src", "src/types"],
   "references": [

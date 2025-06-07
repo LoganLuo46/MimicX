@@ -1,68 +1,56 @@
 .container {
   max-width: 600px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 2rem;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1rem;
 }
 
 .textareaContainer {
   position: relative;
-  width: 100%;
 }
 
 .textarea {
   width: 100%;
-  min-height: 150px;
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  min-height: 120px;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
   resize: vertical;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.textarea:focus {
-  outline: none;
-  border-color: #1da1f2;
-  box-shadow: 0 0 0 2px rgba(29, 161, 242, 0.2);
 }
 
 .characterCount {
   position: absolute;
-  bottom: 8px;
-  right: 8px;
-  font-size: 14px;
-  color: #657786;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  font-size: 0.875rem;
+  color: #64748b;
 }
 
 .error {
-  color: #e0245e;
-  font-size: 14px;
-  margin: 0;
+  color: #ef4444;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
 }
 
 .submitButton {
-  background-color: #1da1f2;
+  background-color: #3b82f6;
   color: white;
-  border: none;
-  border-radius: 20px;
-  padding: 12px 24px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
   transition: background-color 0.2s;
 }
 
-.submitButton:hover {
-  background-color: #1a91da;
+.submitButton:hover:not(:disabled) {
+  background-color: #2563eb;
 }
 
 .submitButton:disabled {
-  background-color: #a8d4f2;
+  background-color: #93c5fd;
   cursor: not-allowed;
 } 

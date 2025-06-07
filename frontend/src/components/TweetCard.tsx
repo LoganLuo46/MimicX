@@ -1,9 +1,9 @@
 // src/components/TweetCard.tsx
 import React, { useState } from 'react';
 import type { Tweet } from '../services/tweetAPI';
-import styles from './TweetCard.module.css';
 import { useNavigate } from 'react-router-dom';
 import { likeTweet, unlikeTweet, retweet, unretweet } from '../services/tweetAPI';   // ★ 新增
+import { useAuth } from '../context/AuthContext';
 
 interface TweetCardProps {
   tweet: Tweet;
@@ -13,6 +13,7 @@ interface TweetCardProps {
 
 export function TweetCard({ tweet, className = '', onAuthorClick }: TweetCardProps) {
   const navigate = useNavigate();
+  const { loggedIn } = useAuth();
   const { id, content, user_id, user_nickname, username, created_at, like_count, liked_by_me, retweet_count, retweeted_by_me, is_retweet, retweeter_nickname, retweeter_username } = tweet;
   const formattedDate = new Date(created_at).toLocaleString();
 
@@ -117,7 +118,15 @@ export function TweetCard({ tweet, className = '', onAuthorClick }: TweetCardPro
             </button>
             <button
               className="text-green-600 hover:underline font-semibold"
-              onClick={() => navigate(`/tweet/${id}/replies`)}
+              onClick={() => {
+                if (!loggedIn) {
+                  navigate('/login');
+                  return;
+                }
+                if (window.location.pathname !== `/tweet/${id}/replies`) {
+                  navigate(`/tweet/${id}/replies`);
+                }
+              }}
             >
               View Replies
             </button>
