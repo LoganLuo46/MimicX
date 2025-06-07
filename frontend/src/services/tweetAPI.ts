@@ -19,6 +19,8 @@ export interface Comment {
   post_id: string;
   content: string;
   timestamp: string;
+  username: string;
+  user_nickname?: string;
 }
 
 interface CreateTweetResponse {
@@ -43,6 +45,12 @@ export async function fetchTweetFeed(page = 1): Promise<Tweet[]> {
     params: { page }
   });
   return res.data.posts;
+}
+
+/** 获取单个 Tweet */
+export async function fetchTweetById(tweetId: string): Promise<Tweet> {
+  const res = await axiosInstance.get<Tweet>(`/tweet/${tweetId}`);
+  return res.data;
 }
 
 /** 刷新 Tweet feed（翻页加载） */

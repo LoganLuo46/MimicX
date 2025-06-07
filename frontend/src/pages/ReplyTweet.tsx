@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { fetchTweetFeed, createComment } from '../services/tweetAPI';
+import { fetchTweetById, createComment } from '../services/tweetAPI';
 import type { Tweet } from '../services/tweetAPI';
 import { TweetCard } from '../components/TweetCard';
 
@@ -14,31 +14,45 @@ export function ReplyTweet() {
   const navigate = useNavigate();
   const [tweet, setTweet] = useState<Tweet | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors } } = useForm<ReplyForm>();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     async function loadTweet() {
-      setLoading(true);
-      const tweets = await fetchTweetFeed();
-      const found = tweets.find(t => t.id === tweetId);
-      setTweet(found || null);
-      setLoading(false);
+      if (!tweetId) return;
+      try {
+        setLoading(true);
+        setError(null);
+        const tweetData = await fetchTweetById(tweetId);
+        setTweet(tweetData);
+      } catch (err) {
+        setError('Failed to load tweet');
+        console.error('Error loading tweet:', err);
+      } finally {
+        setLoading(false);
+      }
     }
     loadTweet();
   }, [tweetId]);
 
   const onSubmit = async (data: ReplyForm) => {
     if (!tweetId) return;
-    setIsSubmitting(true);
-    await createComment(tweetId, data.content);
-    setIsSubmitting(false);
-    setTimeout(() => {
+    try {
+      setIsSubmitting(true);
+      setError(null);
+      await createComment(tweetId, data.content);
       navigate(`/tweet/${tweetId}/replies`, { replace: true });
-    }, 100);
+    } catch (err) {
+      setError('Failed to post reply');
+      console.error('Error posting reply:', err);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (loading) return <div>Loading...</div>;
+  if (error) return <div className="text-red-500">{error}</div>;
   if (!tweet) return <div>Tweet not found.</div>;
 
   return (
@@ -52,6 +66,7 @@ export function ReplyTweet() {
           placeholder="Write your reply..."
         />
         {errors.content && <p className="text-red-500 text-sm">{errors.content.message}</p>}
+        {error && <p className="text-red-500 text-sm">{error}</p>}
         <button
           type="submit"
           className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"

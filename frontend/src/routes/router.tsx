@@ -5,6 +5,7 @@ import { Home } from '../pages/Home';
 import { Login } from '../pages/Login';
 import { Signup } from '../pages/Signup';
 import { Profile } from '../pages/Profile';
+import { EditProfile } from '../pages/EditProfile';
 import { PostTweet } from '../pages/PostTweet';
 import ProtectedRoute from './ProtectedRoute';
 import { ReplyTweet } from '../pages/ReplyTweet';
@@ -45,6 +46,10 @@ const router = createBrowserRouter([
           {
             path: 'profile/:id',
             element: <Profile />
+          },
+          {
+            path: 'profile/edit',
+            element: <EditProfile />
           },
           {
             path: 'reply/:tweetId',

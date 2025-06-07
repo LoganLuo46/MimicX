@@ -22,6 +22,17 @@ export interface Credentials {
   password: string;
 }
 
+export interface UpdateProfileData {
+  username?: string;
+  nickname?: string;
+  bio?: string;
+  profile_picture_url?: string;
+  password?: {
+    current_password: string;
+    new_password: string;
+  };
+}
+
 type JWTPayload = {
   sub?: string;
   identity?: string;
@@ -82,11 +93,7 @@ export async function fetchCurrentUserProfile(): Promise<User> {
 }
 
 /** 更新自己的 profile 信息 */
-export async function updateProfile(fields: {
-  username?: string;
-  bio?: string;
-  profile_picture_url?: string;
-}): Promise<void> {
+export async function updateProfile(fields: UpdateProfileData): Promise<void> {
   await axiosInstance.put('/profile', fields);
 }
 

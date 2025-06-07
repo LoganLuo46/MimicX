@@ -8,6 +8,10 @@ from models.like import Like
 from models.block import Block
 from services.follow_service import get_following_ids
 from models.user import User
+from flask_jwt_extended import get_jwt_identity
+import logging
+
+logger = logging.getLogger(__name__)
 
 # ──────────────────────────────────────────────────────────
 # 基础：发帖 / 删帖
@@ -154,3 +158,53 @@ def _empty_feed(page: int):
         "current_page": page,
         "next_page": None
     }
+
+def get_post_by_id(post_id, user_id=None):
+    """
+    Get a single post by ID
+    Args:
+        post_id: ID of the post to retrieve
+        user_id: ID of the current user (optional)
+    Returns:
+        Post object or None if not found
+    """
+    logger.info(f"Getting post by ID: {post_id}, user_id: {user_id}")
+    from models import Post, User
+    post = Post.query.get(post_id)
+    if not post:
+        logger.warning(f"Post not found with ID: {post_id}")
+        return None
+        
+    # Get user info
+    user = User.query.get(post.user_id)
+    if not user:
+        logger.warning(f"User not found for post {post_id}, user_id: {post.user_id}")
+        return None
+
+    # Check if current user has liked/retweeted this post
+    from models.like import Like
+    from models.retweet import Retweet
+    
+    liked_by_me = False
+    retweeted_by_me = False
+    if user_id:
+        liked_by_me = bool(Like.query.filter_by(user_id=user_id, post_id=post.id).first())
+        retweeted_by_me = bool(Retweet.query.filter_by(user_id=user_id, post_id=post.id).first())
+    
+    result = {
+        "id": post.id,
+        "user_id": post.user_id,
+        "content": post.content,
+        "created_at": post.created_at.isoformat(),
+        "is_retweet": False,
+        "retweeter_id": None,
+        "retweet_created_at": None,
+        "like_count": post.like_count,
+        "liked_by_me": liked_by_me,
+        "retweet_count": post.retweet_count,
+        "retweeted_by_me": retweeted_by_me,
+        "user_nickname": user.nickname,
+        "username": user.username
+    }
+    logger.info(f"Successfully retrieved post: {result}")
+    return result

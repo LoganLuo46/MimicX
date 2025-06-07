@@ -1,8 +1,10 @@
 # routes/post_routes.py
 from flask import Blueprint, request, jsonify, session
-from services.post_service import create_post, delete_post_by_id, get_posts_feed, refresh_posts_feed
+from services.post_service import create_post, delete_post_by_id, get_posts_feed, refresh_posts_feed, get_post_by_id
 from utils.auth_middleware import login_required
+import logging
 
+logger = logging.getLogger(__name__)
 
 post_routes = Blueprint('post', __name__)
 
@@ -72,5 +74,21 @@ def refresh_feed(user_id):
         session['current_feed_page'] = next_page
         return jsonify(feed_data), 200
     except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
+@post_routes.route('/tweet/<int:tweet_id>', methods=['GET'])
+@login_required
+def get_tweet(user_id, tweet_id):
+    """Get a single tweet by ID"""
+    try:
+        logger.info(f"Getting tweet {tweet_id} for user {user_id}")
+        post = get_post_by_id(tweet_id, user_id)
+        if not post:
+            logger.warning(f"Tweet {tweet_id} not found")
+            return jsonify({"error": "Tweet not found"}), 404
+        logger.info(f"Successfully retrieved tweet {tweet_id}")
+        return jsonify(post), 200
+    except Exception as e:
+        logger.error(f"Error getting tweet {tweet_id}: {str(e)}")
         return jsonify({"error": str(e)}), 400
 
