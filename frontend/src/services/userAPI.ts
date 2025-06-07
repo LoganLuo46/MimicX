@@ -47,7 +47,12 @@ export async function signup(info: SignupInfo): Promise<void> {
     password: info.password,
     ...(info.nickname ? { nickname: info.nickname } : {}),
   };
-  await axiosInstance.post('/register', payload);
+  try {
+    await axiosInstance.post('/register', payload);
+  } catch (err: any) {
+    const msg = err?.response?.data?.error ?? err.message;
+    throw new Error(msg);
+  }
 }
 
 /** 登录 */

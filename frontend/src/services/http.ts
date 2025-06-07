@@ -26,5 +26,8 @@ axiosInstance.interceptors.request.use(
 // 保持原样的响应拦截器
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error)
+  (error) => {
+    const msg = error?.response?.data?.error ?? error.message;
+    return Promise.reject(new Error(msg));
+  }
 );
