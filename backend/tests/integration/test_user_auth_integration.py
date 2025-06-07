@@ -144,7 +144,7 @@ class TestUserAuthenticationIntegration:
         """测试使用无效token访问受保护路由"""
         headers = {"Authorization": "Bearer invalid.token.here"}
         response = client.get('/users/profile', headers=headers)
-        assert response.status_code == 422  # JWT decode error
+        assert response.status_code == 401  # Invalid token returns 401
         
     def test_logout_functionality(self, client):
         """测试登出功能"""

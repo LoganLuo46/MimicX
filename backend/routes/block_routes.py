@@ -19,8 +19,8 @@ def block(blocked_id):
     current_user_id = get_jwt_identity()
     blocked_id = int(blocked_id)
     
-    # Check for self-blocking first
-    if current_user_id == blocked_id:
+    # Check for self-blocking first - ensure both are integers for comparison
+    if int(current_user_id) == blocked_id:
         return jsonify({"error": "Cannot block yourself"}), 400
         
     try:

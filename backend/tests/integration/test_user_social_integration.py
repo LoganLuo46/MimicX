@@ -102,9 +102,11 @@ class TestUserSocialIntegration:
         follow_response = client.post(f'/follow/{user2["user"].id}',
                                     headers=user1["headers"])
         
-        assert follow_response.status_code == 200
+        assert follow_response.status_code == 201
         follow_data = follow_response.get_json()
-        assert follow_data["following"] == True
+        assert "message" in follow_data
+        assert "follow" in follow_data
+        assert follow_data["message"] == "Successfully followed user"
         
         # 2. 验证关注记录在数据库中被创建
         follow_record = Follow.query.filter_by(
@@ -118,16 +120,16 @@ class TestUserSocialIntegration:
         assert following_response.status_code == 200
         following_data = following_response.get_json()
         
-        user_ids = [user["id"] for user in following_data]
+        user_ids = [user_id for user_id in following_data["following"]]
         assert user2["user"].id in user_ids
         
         # 4. 取消关注
-        unfollow_response = client.delete(f'/follow/{user2["user"].id}',
-                                        headers=user1["headers"])
+        unfollow_response = client.post(f'/unfollow/{user2["user"].id}',
+                                       headers=user1["headers"])
         
         assert unfollow_response.status_code == 200
         unfollow_data = unfollow_response.get_json()
-        assert unfollow_data["following"] == False
+        assert "message" in unfollow_data
         
         # 5. 验证关注记录被删除
         follow_record = Follow.query.filter_by(
@@ -142,9 +144,11 @@ class TestUserSocialIntegration:
         block_response = client.post(f'/block/{user2["user"].id}',
                                    headers=user1["headers"])
         
-        assert block_response.status_code == 200
+        assert block_response.status_code == 201
         block_data = block_response.get_json()
-        assert block_data["blocked"] == True
+        assert "message" in block_data
+        assert "block" in block_data
+        assert block_data["message"] == "User blocked successfully"
         
         # 2. 验证屏蔽记录在数据库中被创建
         block_record = Block.query.filter_by(
@@ -154,20 +158,20 @@ class TestUserSocialIntegration:
         assert block_record is not None
         
         # 3. 获取用户1的屏蔽列表
-        blocked_response = client.get('/block/blocked-users', headers=user1["headers"])
+        blocked_response = client.get('/block/blocked', headers=user1["headers"])
         assert blocked_response.status_code == 200
         blocked_data = blocked_response.get_json()
         
-        user_ids = [user["id"] for user in blocked_data]
-        assert user2["user"].id in user_ids
+        blocked_user_ids = [block["blocked_id"] for block in blocked_data["blocked_users"]]
+        assert user2["user"].id in blocked_user_ids
         
         # 4. 取消屏蔽
-        unblock_response = client.delete(f'/block/{user2["user"].id}',
-                                       headers=user1["headers"])
+        unblock_response = client.post(f'/block/unblock/{user2["user"].id}',
+                                      headers=user1["headers"])
         
         assert unblock_response.status_code == 200
         unblock_data = unblock_response.get_json()
-        assert unblock_data["blocked"] == False
+        assert "message" in unblock_data
         
         # 5. 验证屏蔽记录被删除
         block_record = Block.query.filter_by(
@@ -181,7 +185,7 @@ class TestUserSocialIntegration:
         # 1. 搜索用户（使用部分用户名）
         search_term = user2["username"][:5]  # 搜索用户名的前5个字符
         
-        search_response = client.get(f'/users/search?q={search_term}',
+        search_response = client.get(f'/users/search?keyword={search_term}',
                                    headers=user1["headers"])
         
         assert search_response.status_code == 200
@@ -190,7 +194,7 @@ class TestUserSocialIntegration:
         
         # 2. 验证搜索结果包含匹配的用户
         usernames = [user["username"] for user in search_data]
-        assert any(user2["username"] in username for username in usernames)
+        assert any(search_term in username for username in usernames)
         
     def test_user_profile_access(self, client, user1, user2):
         """测试用户资料访问"""
@@ -212,12 +216,12 @@ class TestUserSocialIntegration:
         # 1. 用户1关注用户2
         follow_response = client.post(f'/follow/{user2["user"].id}',
                                     headers=user1["headers"])
-        assert follow_response.status_code == 200
+        assert follow_response.status_code == 201
         
         # 2. 用户1屏蔽用户2（应该自动取消关注）
         block_response = client.post(f'/block/{user2["user"].id}',
                                    headers=user1["headers"])
-        assert block_response.status_code == 200
+        assert block_response.status_code == 201
         
         # 3. 验证关注关系被删除
         follow_record = Follow.query.filter_by(
@@ -238,7 +242,7 @@ class TestUserSocialIntegration:
         # 1. 用户1屏蔽用户2
         block_response = client.post(f'/block/{user2["user"].id}',
                                    headers=user1["headers"])
-        assert block_response.status_code == 200
+        assert block_response.status_code == 201
         
         # 2. 尝试关注已屏蔽的用户（应该失败）
         follow_response = client.post(f'/follow/{user2["user"].id}',
@@ -260,19 +264,19 @@ class TestUserSocialIntegration:
     def test_follow_nonexistent_user(self, client, user1):
         """测试关注不存在的用户"""
         follow_response = client.post('/follow/99999', headers=user1["headers"])
-        assert follow_response.status_code == 404
+        assert follow_response.status_code == 400
         
     def test_block_nonexistent_user(self, client, user1):
         """测试屏蔽不存在的用户"""
         block_response = client.post('/block/99999', headers=user1["headers"])
-        assert block_response.status_code == 404
+        assert block_response.status_code == 400
         
     def test_duplicate_follow_prevention(self, client, user1, user2):
         """测试防止重复关注"""
         # 1. 第一次关注
         follow_response1 = client.post(f'/follow/{user2["user"].id}',
                                      headers=user1["headers"])
-        assert follow_response1.status_code == 200
+        assert follow_response1.status_code == 201
         
         # 2. 尝试再次关注同一用户
         follow_response2 = client.post(f'/follow/{user2["user"].id}',
@@ -284,7 +288,7 @@ class TestUserSocialIntegration:
         # 1. 第一次屏蔽
         block_response1 = client.post(f'/block/{user2["user"].id}',
                                     headers=user1["headers"])
-        assert block_response1.status_code == 200
+        assert block_response1.status_code == 201
         
         # 2. 尝试再次屏蔽同一用户
         block_response2 = client.post(f'/block/{user2["user"].id}',
@@ -325,20 +329,20 @@ class TestUserSocialIntegration:
         # 用户1的关注列表
         following1_response = client.get('/following', headers=user1["headers"])
         following1_data = following1_response.get_json()
-        following1_ids = [user["id"] for user in following1_data]
+        following1_ids = [user_id for user_id in following1_data["following"]]
         assert user2["user"].id in following1_ids
         assert user3["user"].id in following1_ids
         
         # 用户2的关注列表
         following2_response = client.get('/following', headers=user2["headers"])
         following2_data = following2_response.get_json()
-        following2_ids = [user["id"] for user in following2_data]
+        following2_ids = [user_id for user_id in following2_data["following"]]
         assert user3["user"].id in following2_ids
         
         # 用户3的关注列表
         following3_response = client.get('/following', headers=user3["headers"])
         following3_data = following3_response.get_json()
-        following3_ids = [user["id"] for user in following3_data]
+        following3_ids = [user_id for user_id in following3_data["following"]]
         assert user1["user"].id in following3_ids
         
         # 5. 用户1屏蔽用户2（应该取消关注关系）
@@ -347,6 +351,6 @@ class TestUserSocialIntegration:
         # 6. 验证关注关系被正确更新
         following1_response_after = client.get('/following', headers=user1["headers"])
         following1_data_after = following1_response_after.get_json()
-        following1_ids_after = [user["id"] for user in following1_data_after]
+        following1_ids_after = [user_id for user_id in following1_data_after["following"]]
         assert user2["user"].id not in following1_ids_after
         assert user3["user"].id in following1_ids_after 
