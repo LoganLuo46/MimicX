@@ -1,9 +1,10 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 from services.block_service import (
     block_user, unblock_user, is_blocked,
     get_blocked_users, get_blocking_users
 )
 from utils.auth_middleware import login_required
+from flask_jwt_extended import jwt_required, get_jwt_identity
 
 block_routes = Blueprint('block', __name__)
 
@@ -45,10 +46,17 @@ def unblock(user_id, blocked_id):
     return jsonify({"error": "Block relationship not found"}), 404
 
 @block_routes.route('/check/<int:target_id>', methods=['GET', 'OPTIONS'])
-@login_required
-def check_block(user_id, target_id):
+@jwt_required(optional=True)
+def check_block(target_id):
     """Check if a user is blocked"""
-    is_user_blocked = is_blocked(user_id, target_id)
+    if request.method == "OPTIONS":
+        return '', 204
+        
+    current_user_id = get_jwt_identity()
+    if not current_user_id:
+        return jsonify({"is_blocked": False}), 200
+        
+    is_user_blocked = is_blocked(current_user_id, target_id)
     return jsonify({
         "is_blocked": is_user_blocked
     }), 200
