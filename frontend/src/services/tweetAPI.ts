@@ -53,11 +53,9 @@ export async function deleteTweet(tweetId: string | number): Promise<void> {
 }
 
 /** 拉取 Tweet feed（分页） */
-export async function fetchTweetFeed(page = 1): Promise<FeedResponse> {
-  const res = await axiosInstance.get<FeedResponse>(`/feed`, {
-    params: { page }
-  });
-  return res.data;
+export async function fetchTweetFeed(page: number = 1): Promise<FeedResponse> {
+  const { data } = await axiosInstance.get<FeedResponse>(`/feed?page=${page}`);
+  return data;
 }
 
 /** 获取单个 Tweet */
@@ -114,5 +112,10 @@ export async function unretweet(postId: string | number) {
     retweet_count: number;
     retweeted: boolean;
   }>(`/retweet/${postId}`);
+  return data;
+}
+
+export async function fetchUserTweets(userId: string, page: number = 1): Promise<FeedResponse> {
+  const { data } = await axiosInstance.get<FeedResponse>(`/user/${userId}/tweets?page=${page}`);
   return data;
 }

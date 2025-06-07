@@ -1,6 +1,6 @@
 # routes/post_routes.py
 from flask import Blueprint, request, jsonify, session
-from services.post_service import create_post, delete_post_by_id, get_posts_feed, refresh_posts_feed, get_post_by_id
+from services.post_service import create_post, delete_post_by_id, get_posts_feed, refresh_posts_feed, get_post_by_id, get_user_posts_feed
 from utils.auth_middleware import login_required
 import logging
 
@@ -90,5 +90,23 @@ def get_tweet(user_id, tweet_id):
         return jsonify(post), 200
     except Exception as e:
         logger.error(f"Error getting tweet {tweet_id}: {str(e)}")
+        return jsonify({"error": str(e)}), 400
+
+@post_routes.route('/user/<int:target_user_id>/tweets', methods=['GET'])
+@login_required
+def get_user_tweets(user_id, target_user_id):
+    """Get all tweets and retweets for a specific user's profile"""
+    try:
+        page = request.args.get('page', 1, type=int)
+        if page < 1:
+            page = 1
+            
+        feed_data = get_user_posts_feed(user_id, target_user_id, page=page)
+        
+        if not feed_data["posts"] and page > 1:
+            return jsonify({"message": "No posts found for this page"}), 204
+            
+        return jsonify(feed_data), 200
+    except Exception as e:
         return jsonify({"error": str(e)}), 400
 
