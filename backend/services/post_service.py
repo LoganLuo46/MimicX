@@ -10,6 +10,7 @@ from services.follow_service import get_following_ids
 from models.user import User
 from flask_jwt_extended import get_jwt_identity
 import logging
+from sqlalchemy.orm import aliased
 
 logger = logging.getLogger(__name__)
 
@@ -84,10 +85,13 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
         retweeted_by_me_sq(user_id).label('retweeted_by_me'),
         User.nickname.label('user_nickname'),
         User.username.label('username'),
+        db.literal(None).label('retweeter_nickname'),
+        db.literal(None).label('retweeter_username'),
     ).join(User, User.id == Post.user_id)\
      .filter(Post.user_id.in_(allowed_ids))
 
     # ⑤ 转发 SELECT
+    Retweeter = aliased(User)
     retweet_q = db.session.query(
         Post.id.label('id'),
         Post.user_id.label('user_id'),
@@ -102,8 +106,11 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
         retweeted_by_me_sq(user_id).label('retweeted_by_me'),
         User.nickname.label('user_nickname'),
         User.username.label('username'),
+        Retweeter.nickname.label('retweeter_nickname'),
+        Retweeter.username.label('retweeter_username'),
     ).join(Post, Post.id == Retweet.post_id)\
      .join(User, User.id == Post.user_id)\
+     .join(Retweeter, Retweeter.id == Retweet.user_id)\
      .filter(Retweet.user_id.in_(allowed_ids))
 
     # ⑥ 合并并按时间倒序
@@ -132,6 +139,8 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
         "retweeted_by_me": bool(r.retweeted_by_me),
         "user_nickname": r.user_nickname,
         "username": r.username,
+        "retweeter_nickname": getattr(r, "retweeter_nickname", None),
+        "retweeter_username": getattr(r, "retweeter_username", None),
     } for r in rows]
 
     has_more = page * per_page < total

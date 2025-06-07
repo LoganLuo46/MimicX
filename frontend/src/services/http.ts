@@ -1,11 +1,8 @@
 // frontend/src/services/http.ts
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE || '';
-
 export const axiosInstance = axios.create({
-  baseURL,
-  timeout: 15000,
+  baseURL: 'http://localhost:5050',
   withCredentials: true,
 });
 

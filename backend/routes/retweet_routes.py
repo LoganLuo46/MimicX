@@ -2,6 +2,7 @@
 from flask import Blueprint, jsonify
 from services.retweet_service import add_retweet, remove_retweet, get_retweet_count
 from utils.auth_middleware import login_required
+from models.user import User
 
 retweet_routes = Blueprint('retweet', __name__)
 
@@ -11,7 +12,14 @@ retweet_routes = Blueprint('retweet', __name__)
 def retweet(current_user_id, post_id):
     try:
         count = add_retweet(current_user_id, post_id)
-        return jsonify({"retweet_count": count, "retweeted": True}), 200
+        user = User.query.get(current_user_id)
+        return jsonify({
+            "retweet_count": count,
+            "retweeted": True,
+            "retweeter_id": user.id,
+            "retweeter_nickname": user.nickname,
+            "retweeter_username": user.username
+        }), 200
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
 

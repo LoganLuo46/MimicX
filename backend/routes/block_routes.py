@@ -4,6 +4,7 @@ from services.block_service import (
     get_blocked_users, get_blocking_users
 )
 from utils.auth_middleware import login_required
+from flask_jwt_extended import jwt_required
 
 block_routes = Blueprint('block', __name__)
 
@@ -44,8 +45,8 @@ def unblock(user_id, blocked_id):
         return jsonify({"message": "User unblocked successfully"}), 200
     return jsonify({"error": "Block relationship not found"}), 404
 
-@block_routes.route('/block/check/<int:target_id>', methods=['GET'])
-@login_required
+@block_routes.route('/check/<int:target_id>', methods=['GET', 'OPTIONS'])
+@jwt_required()
 def check_block(user_id, target_id):
     """Check if a user is blocked"""
     is_user_blocked = is_blocked(user_id, target_id)

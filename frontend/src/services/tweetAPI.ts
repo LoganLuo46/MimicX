@@ -11,6 +11,11 @@ export interface Tweet {
   retweeted_by_me: boolean;
   user_nickname: string;
   username: string;
+  is_retweet?: boolean;
+  retweeter_id?: string;
+  retweeter_nickname?: string;
+  retweeter_username?: string;
+  retweet_created_at?: string;
 }
 
 export interface Comment {
@@ -93,16 +98,21 @@ export async function unlikeTweet(tweetId: string | number): Promise<number> {
 
 /** 转发 */
 export async function retweet(postId: string | number) {
-  const { data } = await axiosInstance.post<{ retweet_count: number; retweeted: boolean }>(
-    `/retweet/${postId}`
-  );
+  const { data } = await axiosInstance.post<{
+    retweet_count: number;
+    retweeted: boolean;
+    retweeter_id: string;
+    retweeter_nickname: string;
+    retweeter_username: string;
+  }>(`/retweet/${postId}`);
   return data;
 }
 
 /** 取消转发 */
 export async function unretweet(postId: string | number) {
-  const { data } = await axiosInstance.delete<{ retweet_count: number; retweeted: boolean }>(
-    `/retweet/${postId}`
-  );
+  const { data } = await axiosInstance.delete<{
+    retweet_count: number;
+    retweeted: boolean;
+  }>(`/retweet/${postId}`);
   return data;
 }
