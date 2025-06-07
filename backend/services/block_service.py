@@ -1,6 +1,7 @@
 from extensions import db
 from models.block import Block
 from models.user import User
+from models.follow import Follow
 from sqlalchemy.exc import IntegrityError
 
 def block_user(blocker_id: int, blocked_id: int) -> dict:
@@ -16,6 +17,14 @@ def block_user(blocker_id: int, blocked_id: int) -> dict:
     
     # create blocking relationship
     try:
+        # First try to unfollow the user if following
+        follow = Follow.query.filter_by(
+            follower_id=blocker_id,
+            followed_id=blocked_id
+        ).first()
+        if follow:
+            db.session.delete(follow)
+            
         block = Block(blocker_id=blocker_id, blocked_id=blocked_id)
         db.session.add(block)
         db.session.commit()
