@@ -18,10 +18,14 @@ import models
 def create_app():
     app = Flask(__name__)
     CORS(app, 
-         resources={r"/*": {"origins": ["http://localhost:3000"]}},
-         supports_credentials=True,
-         allow_headers=["Content-Type", "Authorization"],
-         methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
+         resources={r"/*": {
+             "origins": ["http://localhost:3000"],
+             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+             "allow_headers": ["Content-Type", "Authorization"],
+             "expose_headers": ["Content-Type", "Authorization"],
+             "supports_credentials": True
+         }},
+         automatic_options=True)
     
     app.config["SQLALCHEMY_DATABASE_URI"] = SQLALCHEMY_DATABASE_URI
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = SQLALCHEMY_TRACK_MODIFICATIONS
@@ -35,14 +39,15 @@ def create_app():
     
     register_error_handlers(app, jwt)
     
-    app.register_blueprint(auth_routes)
-    app.register_blueprint(user_routes)
-    app.register_blueprint(block_routes)
-    app.register_blueprint(post_routes)
-    app.register_blueprint(follow_bp)
-    app.register_blueprint(like_routes)
-    app.register_blueprint(retweet_routes)
-    app.register_blueprint(comment_routes)
+    # Register blueprints with URL prefixes
+    app.register_blueprint(auth_routes, url_prefix='/auth')
+    app.register_blueprint(user_routes)  # Already has /users prefix
+    app.register_blueprint(block_routes, url_prefix='/block')
+    app.register_blueprint(post_routes, url_prefix='')
+    app.register_blueprint(follow_bp, url_prefix='/follow')
+    app.register_blueprint(like_routes, url_prefix='/like')
+    app.register_blueprint(retweet_routes, url_prefix='/retweet')
+    app.register_blueprint(comment_routes, url_prefix='')
 
     @app.route("/")
     def index():

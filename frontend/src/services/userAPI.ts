@@ -97,3 +97,11 @@ export async function updateProfile(fields: UpdateProfileData): Promise<void> {
   await axiosInstance.put('/profile', fields);
 }
 
+/** 搜索用户 */
+export async function searchUsers(keyword: string): Promise<User[]> {
+  const { data } = await axiosInstance.get<User[]>(`/users/search`, {
+    params: { keyword }
+  });
+  return data;
+}
+

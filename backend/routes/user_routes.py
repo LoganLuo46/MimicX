@@ -7,7 +7,29 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-user_routes = Blueprint('user', __name__)
+user_routes = Blueprint('user', __name__, url_prefix='/users')
+
+@user_routes.route('/search', methods=['GET'])
+@login_required
+def search_users(current_user_id):
+    """Search users by username or nickname"""
+    keyword = request.args.get('keyword', '').strip()
+    if not keyword:
+        return jsonify([]), 200
+
+    from models import User
+    users = User.query.filter(
+        (User.username.ilike(f'%{keyword}%')) | 
+        (User.nickname.ilike(f'%{keyword}%'))
+    ).all()
+    
+    return jsonify([{
+        "id": user.id,
+        "username": user.username,
+        "nickname": user.nickname,
+        "profile_picture_url": user.profile_picture_url,
+        "bio": user.bio
+    } for user in users]), 200
 
 @user_routes.route('/profile', methods=['GET'])
 @login_required
@@ -40,7 +62,6 @@ def get_profile(current_user_id, user_id):
         "profile_picture_url": user.profile_picture_url,
         "bio": user.bio
     }), 200
-
 
 @user_routes.route('/profile', methods=['PUT'])
 @login_required
