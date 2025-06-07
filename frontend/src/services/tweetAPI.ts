@@ -28,6 +28,14 @@ interface CreateTweetResponse {
   post: Tweet;
 }
 
+interface FeedResponse {
+  posts: Tweet[];
+  has_more: boolean;
+  total: number;
+  current_page: number;
+  next_page: number | null;
+}
+
 /** 创建 Tweet */
 export async function createTweet(content: string): Promise<Tweet> {
   const res = await axiosInstance.post<CreateTweetResponse>('/tweet', { content });
@@ -40,11 +48,11 @@ export async function deleteTweet(tweetId: string | number): Promise<void> {
 }
 
 /** 拉取 Tweet feed（分页） */
-export async function fetchTweetFeed(page = 1): Promise<Tweet[]> {
-  const res = await axiosInstance.get<{ posts: Tweet[] }>(`/feed`, {
+export async function fetchTweetFeed(page = 1): Promise<FeedResponse> {
+  const res = await axiosInstance.get<FeedResponse>(`/feed`, {
     params: { page }
   });
-  return res.data.posts;
+  return res.data;
 }
 
 /** 获取单个 Tweet */

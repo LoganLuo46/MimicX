@@ -50,9 +50,9 @@ def get_posts_feed(user_id: int, page: int = 1, per_page: int = 5) -> dict:
     # ② 过滤被屏蔽 / 屏蔽我的
     blocked_ids = {
         *{b[0] for b in db.session.query(Block.blocked_id)
-                               .filter(Block.blocker_id == user_id)},
+                            .filter(Block.blocker_id == user_id)},
         *{b[0] for b in db.session.query(Block.blocker_id)
-                               .filter(Block.blocked_id == user_id)}
+                            .filter(Block.blocked_id == user_id)}
     }
     allowed_ids = [i for i in followed_ids if i not in blocked_ids]
     if not allowed_ids:
