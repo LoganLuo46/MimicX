@@ -82,19 +82,19 @@ export function getCurrentUserId(): string | null {
 
 /** 获取任意用户信息（用于访问别人） */
 export async function fetchUser(id: string): Promise<User> {
-  const { data } = await axiosInstance.get<User>(`/profile/${id}`);
+  const { data } = await axiosInstance.get<User>(`/users/profile/${id}`);
   return data;
 }
 
 /** 获取当前用户自己的 profile */
 export async function fetchCurrentUserProfile(): Promise<User> {
-  const { data } = await axiosInstance.get<User>('/profile');
+  const { data } = await axiosInstance.get<User>('/users/profile');
   return data;
 }
 
 /** 更新自己的 profile 信息 */
 export async function updateProfile(fields: UpdateProfileData): Promise<void> {
-  await axiosInstance.put('/profile', fields);
+  await axiosInstance.put('/users/profile', fields);
 }
 
 /** 搜索用户 */

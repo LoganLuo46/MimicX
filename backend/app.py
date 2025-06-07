@@ -40,14 +40,14 @@ def create_app():
     register_error_handlers(app, jwt)
     
     # Register blueprints with URL prefixes
-    app.register_blueprint(auth_routes, url_prefix='/auth')
-    app.register_blueprint(user_routes)  # Already has /users prefix
+    app.register_blueprint(auth_routes)  # No prefix for /login, /register, /logout
+    app.register_blueprint(user_routes, url_prefix='/users')  # /users/search, /users/profile
     app.register_blueprint(block_routes, url_prefix='/block')
-    app.register_blueprint(post_routes, url_prefix='')
-    app.register_blueprint(follow_bp, url_prefix='/follow')
-    app.register_blueprint(like_routes, url_prefix='/like')
-    app.register_blueprint(retweet_routes, url_prefix='/retweet')
-    app.register_blueprint(comment_routes, url_prefix='')
+    app.register_blueprint(post_routes, url_prefix='')  # No prefix for /tweet, /feed
+    app.register_blueprint(follow_bp)  # No prefix for /follow, /unfollow, /following
+    app.register_blueprint(like_routes)  # No prefix for /like
+    app.register_blueprint(retweet_routes)  # No prefix for /retweet
+    app.register_blueprint(comment_routes, url_prefix='')  # No prefix for /posts/:id/comments
 
     @app.route("/")
     def index():

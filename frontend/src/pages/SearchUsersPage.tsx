@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { UserCard } from '../components/UserCard';
-import { follow, unfollow } from '../services/relationAPI';
+import { follow, unfollow, isFollowing } from '../services/relationAPI';
 import { type User, searchUsers } from '../services/userAPI';
 
 export default function SearchUsersPage() {
   const [keyword, setKeyword] = useState('');
   const [results, setResults] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
+  const [followingStatus, setFollowingStatus] = useState<Record<string, boolean>>({});
 
   const handleSearch = async () => {
     if (!keyword.trim()) return;
@@ -14,6 +15,14 @@ export default function SearchUsersPage() {
     try {
       const users = await searchUsers(keyword);
       setResults(users);
+      // Check following status for each user
+      const statuses: Record<string, boolean> = {};
+      await Promise.all(
+        users.map(async user => {
+          statuses[user.id] = await isFollowing(user.id);
+        })
+      );
+      setFollowingStatus(statuses);
     } catch (error) {
       console.error('Search failed:', error);
     } finally {
@@ -23,9 +32,15 @@ export default function SearchUsersPage() {
 
   const handleFollow = async (user: User) => {
     try {
-      await follow(user.id);
+      if (followingStatus[user.id]) {
+        await unfollow(user.id);
+        setFollowingStatus(prev => ({ ...prev, [user.id]: false }));
+      } else {
+        await follow(user.id);
+        setFollowingStatus(prev => ({ ...prev, [user.id]: true }));
+      }
     } catch (error) {
-      console.error('Failed to follow:', error);
+      console.error('Failed to follow/unfollow:', error);
     }
   };
 
@@ -56,9 +71,13 @@ export default function SearchUsersPage() {
           action={
             <button
               onClick={() => handleFollow(user)}
-              className="px-3 py-1 rounded text-white bg-sky-600 hover:bg-sky-700"
+              className={`px-3 py-1 rounded text-white ${
+                followingStatus[user.id]
+                  ? 'bg-gray-600 hover:bg-gray-700'
+                  : 'bg-sky-600 hover:bg-sky-700'
+              }`}
             >
-              Follow
+              {followingStatus[user.id] ? 'Unfollow' : 'Follow'}
             </button>
           }
         />

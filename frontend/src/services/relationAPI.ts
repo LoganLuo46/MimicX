@@ -1,32 +1,46 @@
 // src/services/relationAPI.ts
 import { axiosInstance } from './http';
 
-export async function follow(userId: string|number) {
-  return axiosInstance.post(`/follow/${userId}`);
-}
-export async function unfollow(userId: string|number) {
-  return axiosInstance.post(`/unfollow/${userId}`);
-}
-export async function block(userId: string|number) {
-  return axiosInstance.post(`/block/${userId}`);
-}
-export async function unblock(userId: string|number) {
-  return axiosInstance.post(`/unblock/${userId}`);
+/** 关注用户 */
+export async function follow(userId: string | number): Promise<void> {
+  await axiosInstance.post(`/follow/${userId}`);
 }
 
-export async function fetchFollowing(): Promise<number[]> {
-  const { data } = await axiosInstance.get<{following:number[]}>('/following');
+/** 取消关注用户 */
+export async function unfollow(userId: string | number): Promise<void> {
+  await axiosInstance.post(`/unfollow/${userId}`);
+}
+
+/** 获取关注列表 */
+export async function getFollowingList(): Promise<string[]> {
+  const { data } = await axiosInstance.get<{ following: string[] }>('/following');
   return data.following;
 }
-export async function fetchBlocked(): Promise<number[]> {
-  const { data } = await axiosInstance.get<{blocked_users:{blocked_id:number}[]}>('/block/blocked');
-  return data.blocked_users.map(b => b.blocked_id);
-}
-export async function isFollowing(targetId: string|number) {
-  const { data } = await axiosInstance.get<{is_following:boolean}>(`/following/${targetId}`);
+
+/** 检查是否已关注用户 */
+export async function isFollowing(userId: string | number): Promise<boolean> {
+  const { data } = await axiosInstance.get<{ is_following: boolean }>(`/following/${userId}`);
   return data.is_following;
 }
-export async function isBlocked(targetId: string|number) {
-  const { data } = await axiosInstance.get<{is_blocked:boolean}>(`/block/check/${targetId}`);
+
+/** 拉黑用户 */
+export async function block(userId: string | number): Promise<void> {
+  await axiosInstance.post(`/block/${userId}`);
+}
+
+/** 取消拉黑用户 */
+export async function unblock(userId: string | number): Promise<void> {
+  await axiosInstance.post(`/unblock/${userId}`);
+}
+
+/** 获取拉黑列表 */
+export async function getBlockedList(): Promise<string[]> {
+  const { data } = await axiosInstance.get<{ blocked_users: { blocked_id: string }[] }>('/block/blocked');
+  return data.blocked_users.map(b => b.blocked_id);
+}
+
+/** 检查是否已拉黑用户 */
+export async function isBlocked(userId: string | number): Promise<boolean> {
+  const { data } = await axiosInstance.get<{ is_blocked: boolean }>(`/block/check/${userId}`);
   return data.is_blocked;
 }

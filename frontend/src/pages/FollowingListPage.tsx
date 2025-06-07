@@ -1,46 +1,58 @@
-import { useEffect, useState } from 'react';
-import { fetchFollowing, unfollow } from '../services/relationAPI';
-import { fetchUser, type User } from '../services/userAPI';
+import { useState, useEffect } from 'react';
 import { UserCard } from '../components/UserCard';
+import { unfollow, getFollowingList } from '../services/relationAPI';
+import { type User, fetchUser } from '../services/userAPI';
 
 export default function FollowingListPage() {
-  const [list, setList] = useState<User[]>([]);
+  const [following, setFollowing] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    (async () => {
-      const ids = await fetchFollowing();
-      const users = await Promise.all(ids.map(id => fetchUser(String(id))));
-      setList(users);
-      setLoading(false);
-    })();
+    const loadFollowing = async () => {
+      try {
+        const followingIds = await getFollowingList();
+        const users = await Promise.all(
+          followingIds.map(id => fetchUser(id))
+        );
+        setFollowing(users);
+      } catch (error) {
+        console.error('Failed to load following:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadFollowing();
   }, []);
 
-  const handleUnfollow = async (id: number) => {
-    await unfollow(id);
-    setList(list.filter(u => +u.id !== id));
+  const handleUnfollow = async (id: string) => {
+    try {
+      await unfollow(id);
+      setFollowing(following.filter(user => user.id !== id));
+    } catch (error) {
+      console.error('Failed to unfollow:', error);
+    }
   };
 
-  if (loading) return <div className="text-center py-8">Loading…</div>;
+  if (loading) return <div>Loading...</div>;
 
   return (
     <main className="max-w-lg mx-auto py-8">
       <h1 className="text-xl font-bold mb-4">Following</h1>
-      {list.length === 0 && <p>You are not following anyone.</p>}
-      {list.map(u => (
+      {following.map(user => (
         <UserCard
-          key={u.id}
-          user={u}
+          key={user.id}
+          user={user}
           action={
             <button
-              onClick={() => handleUnfollow(+u.id)}
-              className="px-3 py-1 rounded text-white bg-red-600 hover:bg-red-700"
+              onClick={() => handleUnfollow(user.id)}
+              className="px-3 py-1 rounded text-white bg-sky-600 hover:bg-sky-700"
             >
               Unfollow
             </button>
           }
         />
       ))}
+      {following.length === 0 && <p>You are not following anyone.</p>}
     </main>
   );
 }
