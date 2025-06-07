@@ -30,7 +30,7 @@ export async function block(userId: string | number): Promise<void> {
 
 /** 取消拉黑用户 */
 export async function unblock(userId: string | number): Promise<void> {
-  await axiosInstance.post(`/unblock/${userId}`);
+  await axiosInstance.post(`/block/unblock/${userId}`);
 }
 
 /** 获取拉黑列表 */
