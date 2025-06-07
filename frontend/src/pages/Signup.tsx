@@ -54,7 +54,17 @@ export function Signup() {
           <label className="block text-sm font-medium mb-1">Password</label>
           <input
             type="password"
-            {...register('password', { required: 'Password is required' })}
+            {...register('password', {
+              required: 'Password is required',
+              minLength: {
+                value: 8,
+                message: 'Password must be at least 8 characters long'
+              },
+              pattern: {
+                value: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/,
+                message: 'Password must contain at least one letter and one number'
+              }
+            })}
             className="w-full p-2 border rounded"
           />
           {errors.password && (
