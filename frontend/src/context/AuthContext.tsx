@@ -11,20 +11,20 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem('token');
+    return sessionStorage.getItem('token');
   });
   const [loggedIn, setLoggedIn] = useState(() => {
-    return !!localStorage.getItem('token');
+    return !!sessionStorage.getItem('token');
   });
 
   const login = (newToken: string) => {
-    localStorage.setItem('token', newToken);
+    sessionStorage.setItem('token', newToken);
     setToken(newToken);
     setLoggedIn(true);
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
+    sessionStorage.removeItem('token');
     setToken(null);
     setLoggedIn(false);
   };

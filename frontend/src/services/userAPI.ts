@@ -54,24 +54,24 @@ export async function signup(info: SignupInfo): Promise<void> {
 export async function login(creds: Credentials): Promise<{ token: string }> {
   const res = await axiosInstance.post<{ access_token: string }>('/login', creds);
   const token = res.data.access_token;
-  localStorage.setItem('token', token);
+  sessionStorage.setItem('token', token);
   return { token };
 }
 
 /** 登出 */
 export async function logout(): Promise<void> {
   await axiosInstance.post('/logout');
-  localStorage.removeItem('token');
+  sessionStorage.removeItem('token');
 }
 
 /** 获取当前用户 ID（从 token） */
 export function getCurrentUserId(): string | null {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) return null;
   try {
     const payload: JWTPayload = jwtDecode(token);
     if (payload.exp && payload.exp * 1000 < Date.now()) {
-      localStorage.removeItem('token');
+      sessionStorage.removeItem('token');
       return null;
     }
     return payload.sub || payload.identity || payload.user_id || null;

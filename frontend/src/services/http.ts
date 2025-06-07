@@ -13,7 +13,7 @@ export const axiosInstance = axios.create({
 // 自动添加 Authorization 头
 axiosInstance.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (token) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
