@@ -257,10 +257,10 @@ class TestAPIIntegration:
         
         # 4. 验证数据库中的数据一致性
         # 检查用户关注关系
-        following_response = client.get('/following', headers=user1_headers)
+        following_response = client.get('/following', headers=user2_headers)
         following_data = following_response.get_json()
         following_ids = [user_id for user_id in following_data["following"]]
-        assert user2_id in following_ids
+        assert user1_id in following_ids
         
         # 检查推文统计
         feed_response = client.get('/feed', headers=user1_headers)
@@ -288,7 +288,7 @@ class TestAPIIntegration:
         client.delete(f'/retweet/{tweet_id}', headers=user2_headers)
         
         # 取消关注
-        client.delete(f'/follow/{user1_id}', headers=user2_headers)
+        client.post(f'/unfollow/{user1_id}', headers=user2_headers)
         
         # 验证所有计数都正确更新
         final_feed = client.get('/feed', headers=user1_headers)
@@ -366,7 +366,7 @@ class TestAPIIntegration:
         tweet_response = client.post('/tweet',
                                    json={"content": "即将被删除的推文"},
                                    headers=headers)
-        tweet_id = tweet_response.get_json()["id"]
+        tweet_id = tweet_response.get_json()["post"]["id"]
         
         delete_response = client.delete(f'/tweet/{tweet_id}', headers=headers)
         assert delete_response.status_code == 200

@@ -179,7 +179,7 @@ class TestTweetManagementIntegration:
         assert like is not None
         
         # 4. 用户2取消点赞
-        unlike_response = client.post(f'/unlike/{tweet_id}',
+        unlike_response = client.delete(f'/like/{tweet_id}',
                                     headers=second_authenticated_user["headers"])
         
         assert unlike_response.status_code == 200
