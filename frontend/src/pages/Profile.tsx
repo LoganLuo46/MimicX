@@ -68,9 +68,7 @@ export function Profile() {
         setUser(profile);
 
         // ② 拿推文
-        const response = isSelf 
-          ? await fetchTweetFeed(currentPage)
-          : await fetchUserTweets(id!, currentPage);
+        const response = await fetchUserTweets(isSelf ? profile.id : id!, currentPage);
         
         console.log('Feed Response:', {
           total: response.total,
