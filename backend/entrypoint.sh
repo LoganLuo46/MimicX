@@ -1,6 +1,6 @@
 #!/bin/bash
 echo "⏳ Waiting for database to be ready..."
-sleep 3
+sleep 15
 
 export FLASK_ENV=development
 
