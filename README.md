@@ -67,6 +67,10 @@ npm run dev          # http://localhost:5173
 ---
 
 ### ✅ Testing Commands
+Integration test
+```bash
+docker compose exec backend python -m pytest tests/integration/ -v --cov=. --cov-report=term-missing
+```
 
 | Target          | Command                                     |
 |-----------------|---------------------------------------------|

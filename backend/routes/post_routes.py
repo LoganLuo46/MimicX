@@ -15,6 +15,9 @@ def post_tweet(user_id):
     content = data.get('content')
     try:
         post = create_post(user_id, content)
+        # Ensure post has an id field
+        if isinstance(post, dict) and 'id' not in post:
+            post['id'] = post.get('post_id')
         return jsonify({"message": "Post created successfully", "post": post}), 201
     except ValueError as e:
         return jsonify({"error": str(e)}), 400

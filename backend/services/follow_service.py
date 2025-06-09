@@ -3,6 +3,7 @@ from models.user import User
 from extensions import db
 from sqlalchemy.exc import IntegrityError
 import logging
+from services.block_service import is_blocked
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +34,11 @@ def follow_user(follower_id, followed_id):
     if not followed_user:
         logger.warning(f"User {followed_id} not found")
         raise ValueError("User to follow does not exist")
+    
+    # Check if the user is blocked
+    if is_blocked(follower_id, followed_id):
+        logger.warning(f"User {follower_id} attempted to follow blocked user {followed_id}")
+        raise ValueError("Cannot follow a blocked user")
     
     try:
         follow = Follow(follower_id=follower_id, followed_id=followed_id)

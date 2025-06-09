@@ -20,7 +20,11 @@ def register():
     try:
         # Attempt to register the user
         new_user = register_user(username, password, nickname)
-        return jsonify({"id": new_user.id, "username": new_user.username}), 201
+        return jsonify({
+            "id": new_user.id,
+            "username": new_user.username,
+            "nickname": new_user.nickname
+        }), 201
     except ValueError as e:
         # Handle errors such as username already existing
         return jsonify({"error": str(e)}), 400
